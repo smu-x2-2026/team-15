@@ -19,7 +19,7 @@ ___(누구)의 ___ 문제를 ___로 푼다
 
 ## 링크
 - 첫 화면(Day1, AI 앱 빌더):
-- 배포 URL:
+- 배포 URL: [원패스 체크 실행](https://onepass-check-team15.giftedcoyote128.chatgpt.site)
 - 공유 시트 조 탭:
 
 ## 문서 (날마다 여기에 올립니다)
