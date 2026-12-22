@@ -122,6 +122,11 @@ body>*:not(#comparisonPrint){display:none!important}#comparisonPrint{display:blo
 #comparisonPrint tr{break-inside:avoid}#comparisonPrint thead{display:table-header-group}#comparisonPrint th{font-size:9pt;background:#e1ebfe;color:#152f59}
 #comparisonPrint a{font-size:8pt;display:block;overflow-wrap:anywhere}#comparisonPrint .reference{break-inside:avoid}
 }
+
+.journeyRow{border:1px solid var(--rule);border-radius:12px;margin:0 0 .75em;padding:.8em}
+.journeyRow legend{padding:0 .4em;font-weight:700}.journeyFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em}
+.journeyFields input{text-transform:uppercase}.journeyRow .linkBtn{margin-top:.5em}
+@media(max-width:540px){.journeyFields{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -136,7 +141,7 @@ body>*:not(#comparisonPrint){display:none!important}#comparisonPrint{display:blo
 <div class="intro"><div class="kicker">AX 프로젝트 &nbsp; / &nbsp; 여행 서비스</div>
 <h1>원패스 체크<em>OnePass Check</em></h1>
 <p class="lead">이 짐, 다음 비행기에도 가져갈 수 있을까요?<br>내 짐을 스캔하고 항공사별 비교표를 받아 보세요.</p>
-<div class="row"><button class="solid" onclick="go(1)">발표 시작</button><button class="white" onclick="go(5)"><i data-i="scan"></i>물품 스캔 시연</button><button class="white" onclick="go(6)"><i data-i="download"></i>비교표 받기</button></div>
+<div class="row"><button class="solid" onclick="go(1)">발표 시작</button><button class="solid" onclick="editJourney(5)">내 여정 직접 입력</button><button class="white" onclick="go(5)"><i data-i="scan"></i>물품 스캔 시연</button><button class="white" onclick="go(6)"><i data-i="download"></i>비교표 받기</button></div>
 <div class="credit">상명대학교 AX 취업연계교육 &nbsp; / &nbsp; 프롬프트 엔지니어링</div></div>
 <div class="hero" role="img" aria-label="공항 활주로의 여행용 캐리어와 이륙하는 여객기"><div class="stamp">ICN <i data-i="plane"></i> LHR <i data-i="plane"></i> MAD <div class="codebar"></div></div></div></section>
 <section class="slide">
@@ -175,7 +180,7 @@ body>*:not(#comparisonPrint){display:none!important}#comparisonPrint{display:blo
 <div><p class="small">크기만 비교합니다. 개수와 중량, 추가 구매 내역은 예약에서 확인하세요. 최종 측정은 공항 Sizer 기준입니다.</p><div id="bagProof"></div></div></section>
 <section class="slide" id="scanner">
 <div class="indicator"><h2>물품 스캔 <span class="blue">기내일까, 위탁일까?</span></h2>
-<select id="route" aria-label="시연 여정 선택"><option value="eu">유럽 A　인천 → 런던 → 마드리드 → 리스본</option><option value="pt">유럽 B　인천 → 런던 ⇢ 리스본 → 로마</option><option value="us">미국　인천 → 뉴욕 → 로스앤젤레스</option></select></div>
+<div class="row wrap"><label for="route">비교할 여정</label><select id="route" aria-label="비교할 여정 선택"><option id="customScan" value="custom">내 여정</option><option value="eu">유럽 A　인천 → 런던 → 마드리드 → 리스본</option><option value="pt">유럽 B　인천 → 런던 ⇢ 리스본 → 로마</option><option value="us">미국　인천 → 뉴욕 → 로스앤젤레스</option></select><button class="white" onclick="editJourney(5)">내 여정 직접 입력</button></div></div>
 <div class="split"><div class="panel">
 <div class="stage"><video id="video" playsinline autoplay muted hidden></video><canvas id="pic" hidden></canvas><div id="startArt"><i data-i="scan"></i><strong>한 번에 한 물품씩</strong>단색 배경에서 라벨을 크게 보여 주세요.</div><div id="scanStamp" hidden></div><div id="beam" hidden></div></div>
 <div class="cameraBtns"><button class="solid" id="cam"><i data-i="camera"></i>카메라 켜기</button><button class="solid" id="capture" hidden disabled>촬영 후 스캔</button><button class="white" id="closeCam" hidden>끄기</button><button class="white" id="pick"><i data-i="file"></i>사진 선택</button></div>
@@ -200,7 +205,7 @@ body>*:not(#comparisonPrint){display:none!important}#comparisonPrint{display:blo
  <div class="indicator wrap"><div><div class="kicker">04 &nbsp; 핵심 기능 &nbsp; / &nbsp; 내 짐 비교표</div><h2>내 짐 기준 항공사별 약관 비교</h2></div>
  <div class="row downloadArea"><button class="white" id="printBtn" onclick="printReport()">인쇄 · PDF 저장</button><button class="solid" id="excelBtn" onclick="excelReport()"><i data-i="download"></i>엑셀 다운로드</button></div></div>
  <div class="cmpInput">
- <label>비교 범위<select id="scope"><option value="all">5개 항공사 전체</option><option value="eu">유럽 A · KE, BA, FR</option><option value="pt">유럽 B · KE, FR, TP</option><option value="us">미국 · KE, AA</option></select></label>
+ <label>비교 범위<select id="scope"><option id="customCompare" value="custom">내 여정</option><option value="all">5개 항공사 전체</option><option value="eu">유럽 A · KE, BA, FR</option><option value="pt">유럽 B · KE, FR, TP</option><option value="us">미국 · KE, AA</option></select></label>
  <label>가방 종류<select id="bagType"><option value="cabin">기내 캐리어</option><option value="hold">위탁 가방</option><option value="none">물품만 비교</option></select></label>
  <div class="bagNums" id="bagNums">
  <label>높이<input type="number" id="b0" min="0.01" max="500" step="any" inputmode="decimal" value="22"></label>
@@ -211,7 +216,7 @@ body>*:not(#comparisonPrint){display:none!important}#comparisonPrint{display:blo
  <label>단위<select id="wu"><option>kg</option><option>lb</option></select></label>
  </div>
  </div>
- <div class="indicator wrap" id="cmpActions"><div class="row"><strong id="packCount">내 짐</strong><button class="white" onclick="go(5)">물품 스캔</button><button class="white" onclick="manualItem()">직접 추가</button><button class="linkBtn" onclick="examplePack()">예시 짐 넣기</button></div><div class="row"><button class="linkBtn" id="bagCopy" onclick="copyBag()">5쪽 치수 가져오기</button><button class="linkBtn" onclick="emptyReport()">비우기</button></div></div>
+ <div class="indicator wrap" id="cmpActions"><div class="row"><strong id="packCount">내 짐</strong><button class="white" onclick="editJourney(6)">내 여정 직접 입력</button><button class="white" onclick="go(5)">물품 스캔</button><button class="white" onclick="manualItem()">직접 추가</button><button class="linkBtn" onclick="examplePack()">예시 짐 넣기</button></div><div class="row"><button class="linkBtn" id="bagCopy" onclick="copyBag()">5쪽 치수 가져오기</button><button class="linkBtn" onclick="emptyReport()">비우기</button></div></div>
  <div id="tokens" class="row" hidden></div>
  <div id="cmpPreview" aria-live="polite"></div>
  <p class="small" id="cmpHelp">O 기준 충족　△ 추가 확인　X 기준 초과 또는 현재 배치 불가. 가방 1개와 물품별 1개를 각각 대조합니다. 무료 위탁권과 총량은 예약에서 확인하세요.</p>
@@ -804,7 +809,104 @@ ba:['BA 영국항공','LHR → MAD',2000,'lhr','babat'],fr:['FR 라이언에어'
 st:['FR 라이언에어','STN → LIS',100,'sta','frbat'],tp:['TP 포르투갈항공','LIS → FCO',100,'lis','tpbat'],
 aa:['AA 아메리칸항공','JFK → LAX',100,'tsa','aaBat']};
 const info={bank:['보조배터리','표기 용량','Wh'],device:['휴대폰·노트북','내장 전지','Wh'],lotion:['로션·샴푸·젤','용기 용량','mL'],water:['일반 생수','용기 용량','mL'],scissors:['가위','축부터 날 길이','cm'],food:['식품','',''],iron:['유선 고데기','',''],other:['그 외 물품','','']};
+// Entered airports identify the trip. Only an exact match can reuse a sample policy.
+const airportOptions={ICN:'인천',GMP:'김포',PUS:'부산',CJU:'제주',NRT:'도쿄 나리타',HND:'도쿄 하네다',KIX:'오사카',FUK:'후쿠오카',TPE:'타이베이',BKK:'방콕',SIN:'싱가포르',LHR:'런던 히스로',STN:'런던 스탠스테드',CDG:'파리 샤를드골',FCO:'로마',MAD:'마드리드',LIS:'리스본',JFK:'뉴욕',LAX:'로스앤젤레스'};
+const airlineOptions={KE:'대한항공',BA:'영국항공',FR:'라이언에어',TP:'TAP 포르투갈항공',AA:'아메리칸항공',OZ:'아시아나항공',JL:'일본항공',NH:'전일본공수',AF:'에어프랑스',LH:'루프트한자'};
+const sampleLegs=Object.entries(legs);
+const customLegs=new Map();
+const unknownPolicy='이 구간의 규정 데이터가 없습니다. 출발 공항과 실제 운항사에 확인하세요.';
+const maximumLegs=12;
+
+function validJourney(value){
+ return Array.isArray(value)&&value.length>0&&value.length<=maximumLegs&&value.every(leg=>
+  Array.isArray(leg)&&leg.length===3&&leg.every(field=>typeof field==='string')&&
+  /^[A-Z]{3}$/.test(leg[0])&&/^[A-Z]{3}$/.test(leg[1])&&leg[0]!==leg[1]&&/^(?:[A-Z0-9]{2})?$/.test(leg[2]));
+}
+
+function registerJourney(journey){
+ const key='custom-'+journey.map(leg=>leg.join('-')).join('_');
+ routes[key]=journey.map(([from,to,carrier])=>{
+  const id='segment-'+from+'-'+to+'-'+carrier;
+  const label=from+' → '+to;
+  const match=sampleLegs.find(([,leg])=>leg[0].slice(0,2)===carrier&&leg[1]===label);
+  legs[id]=[match?match[1][0]:carrier?carrier+(airlineOptions[carrier]?' '+airlineOptions[carrier]:''):'운항사 미입력',label,null,'',''];
+  customLegs.set(id,match?.[0]);
+  return id;
+ });
+ return key;
+}
+
+function journeyTitle(journey){
+ const first=journey[0][0],last=journey.at(-1)[1];
+ return (airportOptions[first]||first)+' → '+(airportOptions[last]||last)+' · '+journey.length+'구간';
+}
+
+let activeJourney=null;
+function useJourney(journey){
+ activeJourney={key:registerJourney(journey),journey};
+ write('journey',journey);
+ for(const id of ['customScan','customCompare']){
+  const option=by(id);
+  option.value=activeJourney.key;
+  option.textContent='내 여정 · '+journeyTitle(journey);
+ }
+}
+
+function editJourney(target){
+ const options=(id,values)=>'<datalist id="'+id+'">'+Object.entries(values).map(([code,name])=>'<option value="'+code+'">'+name+'</option>').join('')+'</datalist>';
+ modal('내 여정 직접 입력','<form id="journeyForm"><p class="small">목록에서 공항을 고르거나 원하는 공항의 세 글자 코드를 입력하세요. 경유편이 있으면 비행 구간을 추가하세요. 운항사 코드를 모르면 비워 둘 수 있습니다.</p><div id="journeyRows"></div>'+options('journeyAirports',airportOptions)+options('journeyAirlines',airlineOptions)+'<div class="row wrap"><button id="addLeg" class="white" type="button">경유 구간 추가</button><button class="solid" type="submit">이 여정으로 비교</button></div><p class="small">시연 데이터와 일치하는 구간은 대표 규정을 보여주고, 그 밖의 구간은 △ 추가 확인으로 표시합니다.</p></form>');
+ const rows=by('journeyRows');
+ const addButton=by('addLeg');
+ function updateRows(){
+  [...rows.children].forEach((row,index)=>{
+   row.querySelector('legend').textContent=(index+1)+'번째 항공편';
+   row.querySelector('button').hidden=rows.children.length===1;
+  });
+  addButton.disabled=rows.children.length>=maximumLegs;
+ }
+ function addRow([from='',to='',carrier='']=[]){
+  const row=document.createElement('fieldset');
+  row.className='journeyRow';
+  row.innerHTML='<legend></legend><div class="journeyFields"><label>출발 공항<input name="from" list="journeyAirports" placeholder="예: ICN" pattern="[A-Za-z]{3}" maxlength="3" required></label><label>도착 공항<input name="to" list="journeyAirports" placeholder="예: NRT" pattern="[A-Za-z]{3}" maxlength="3" required></label><label>실제 운항사<input name="carrier" list="journeyAirlines" placeholder="예: KE" pattern="[A-Za-z0-9]{2}" maxlength="2"></label></div><button class="linkBtn" type="button">이 구간 빼기</button>';
+  const [departure,arrival,airline]=row.querySelectorAll('input');
+  departure.value=from;arrival.value=to;airline.value=carrier;
+  for(const input of [departure,arrival])input.oninput=()=>arrival.setCustomValidity('');
+  row.querySelector('button').onclick=()=>{row.remove();updateRows();addButton.focus()};
+  rows.append(row);updateRows();
+  return row;
+ }
+ (activeJourney?.journey||[[]]).forEach(addRow);
+ addButton.onclick=()=>{
+  const previousArrival=rows.lastElementChild.querySelector('[name="to"]').value;
+  addRow([previousArrival]).querySelector('[name="to"]').focus();
+ };
+ by('journeyForm').onsubmit=event=>{
+  event.preventDefault();
+  const journey=[];
+  for(const row of rows.children){
+   const inputs=[...row.querySelectorAll('input')];
+   const leg=inputs.map(input=>input.value.trim().toUpperCase());
+   if(leg[0]===leg[1]){
+    inputs[1].setCustomValidity('출발 공항과 다른 도착 공항을 입력하세요.');
+    inputs[1].reportValidity();return;
+   }
+   journey.push(leg);
+  }
+  if(!validJourney(journey))return;
+  useJourney(journey);
+  route.value=scope.value=activeJourney.key;
+  by('dlg').close();go(target);refresh();drawReport();
+ };
+ rows.querySelector('input').focus();
+}
+
 function rule(id,k,v){
+ if(customLegs.has(id)){
+  const match=customLegs.get(id);
+  if(match)return rule(match,k,v);
+  const [air,route]=legs[id];
+  return {air,route,c:'△',h:'△',why:unknownPolicy,ref:''};
+ }
  const [air,route,cap,port,battery]=legs[id],ke=['ke','ny'].includes(id),fr=['fr','st'].includes(id),us=id==='aa';
  let c='△',h='△',why='[공식 페이지 확인 필요]',ref=port+' '+battery;
  if(k==='water'||k==='lotion'){
@@ -836,7 +938,12 @@ function rule(id,k,v){
  return {air,route,c,h,why,ref}
 }
 const item=by('item'),amount=by('amount'),route=by('route');
-let saved=read('pack',[]);if(!Array.isArray(saved))saved=[];saved=saved.filter(o=>o&&Object.hasOwn(info,o.k)&&Object.hasOwn(routes,o.r)&&(!o.v||Number.isFinite(o.v)));
+let saved=read('pack',[]);if(!Array.isArray(saved))saved=[];
+ for(const entry of saved)if(validJourney(entry?.journey))registerJourney(entry.journey);
+ const previousJourney=read('journey',null);
+ if(validJourney(previousJourney))useJourney(previousJourney);
+ saved=saved.filter(o=>o&&Object.hasOwn(info,o.k)&&Object.hasOwn(routes,o.r)&&(!o.v||Number.isFinite(o.v)));
+ route.value=activeJourney?.key||'eu';
 let confirmed=false;
 function convertWh(){
  const mah=+by('mah').value,v=+by('volts').value;
@@ -846,35 +953,37 @@ function convertWh(){
 }
 function selection(){
  let k=item.value,v=amount.value===''?null:+amount.value;
- return {k,v,r:route.value}
+ return {k,v,r:route.value,...(route.value===activeJourney?.key?{journey:activeJourney.journey}:{})}
 }
 function pill(c){let desc={'O':['ok','기준 충족'],'△':['warn','추가 확인'],'X':['no','배치 불가']}[c];return '<span class="pill '+desc[0]+'" title="'+desc[1]+'" aria-label="'+desc[1]+'">'+c+'</span>'}
 function refresh(){
  const {k,v,r}=selection();let invalid=!!(amount.validity.badInput||v!==null&&(!Number.isFinite(v)||v<=0||v>100000));
- by('confirm').disabled=!k||invalid||busy;
+ const segments=routes[r]||[];
+ by('confirm').disabled=!k||invalid||busy||!segments.length;
  by('confirm').textContent=confirmed?'내 짐에 추가':'확정 후 대조';
- const parts=routes[r].map(id=>k&&confirmed?rule(id,k,v):{air:legs[id][0],route:legs[id][1],ref:legs[id][3]+' '+legs[id][4]});
+ const parts=segments.map(id=>k&&confirmed?rule(id,k,v):{air:legs[id][0],route:legs[id][1],ref:legs[id][3]+' '+legs[id][4]});
  let table='<table class="scannerTable"><thead><tr><th>항공편</th><th>기내</th><th>위탁</th><th>조건과 조치</th></tr></thead><tbody>'+parts.map(x=>'<tr><td><strong>'+x.air+'</strong><small>'+x.route+'</small></td><td>'+(x.c?pill(x.c):'—')+'</td><td>'+(x.h?pill(x.h):'—')+'</td><td>'+(x.why||'품목 확인 대기')+'</td></tr>').join('')+'</tbody></table>';
  let msg=invalid?'0보다 큰 유효한 수치를 입력하세요.':busy?'스캔 중입니다. 잠시 기다려 주세요.':k?'라벨과 수치를 확인한 뒤 확정하세요.':'품목을 고르면 이 여정의 기내와 위탁 규정을 대조합니다.';
  if(confirmed&&k){
  const block=parts.filter(x=>x.c==='X').map(x=>x.air.slice(0,2)),both=parts.filter(x=>x.c==='X'&&x.h==='X');
- msg=both.length?both.map(x=>x.air.slice(0,2)).join('·')+' 기내·위탁 모두 제한. 다른 물품을 준비하세요.':k==='bank'?'위탁 금지. 기내 조건을 확인하고 단자를 보호하세요.':block.length?block.join('·')+' 기내 제한. '+(['water','lotion'].includes(k)?'100mL 이하 용기로 준비하세요.':'위탁 조건을 별도로 확인하세요.'):parts.some(x=>x.c==='△')?'조건이 확인되지 않은 구간이 있습니다. 원문을 확인하세요.':'입력한 조건은 모든 구간의 기내 기준에 맞습니다.';
+ msg=both.length?both.map(x=>x.air.slice(0,2)).join('·')+' 기내·위탁 모두 제한. 다른 물품을 준비하세요.':k==='bank'&&parts.every(x=>x.h==='X')?'위탁 금지. 기내 조건을 확인하고 단자를 보호하세요.':block.length?block.join('·')+' 기내 제한. '+(['water','lotion'].includes(k)?'100mL 이하 용기로 준비하세요.':'위탁 조건을 별도로 확인하세요.'):parts.some(x=>x.c==='△')?'조건이 확인되지 않은 구간이 있습니다. 원문을 확인하세요.':'입력한 조건은 모든 구간의 기내 기준에 맞습니다.';
  }
+ if(!segments.length)msg='내 여정 직접 입력을 눌러 출발·도착 공항을 입력하세요.';
  const text=k==='bank'?'손상 없는 보조배터리 1개 기준입니다. 기내 사용과 충전은 별도 규정입니다.':k==='lotion'||k==='water'?'일반 비위험 액체 1개 기준입니다. 의약품·면세 특례와 스프레이는 제외합니다.':'위탁권 구매 여부, 총량, 세관·검역은 별도로 확인하세요.';
  by('result').innerHTML=table+'<div id="summary">'+msg+'</div><div class="small">'+text+(r==='pt'?' 런던 LHR → STN은 지상 이동입니다.':'')+'</div>'+proof(parts.map(x=>x.ref).join(' '));
- by('toCompare').hidden=!confirmed;by('packBtn').textContent='내 짐 '+saved.length+'개'
+ by('toCompare').hidden=!confirmed||!segments.length;by('packBtn').textContent='내 짐 '+saved.length+'개'
 }
 function modify(){confirmed=false;refresh()}
 function setItem(k,v=null){item.value=k;by('batteryHelp').open=false;by('batteryHelp').hidden=!['bank','device'].includes(k);by('mah').value=by('volts').value='';let obj=info[k]||['','용량',''];by('measure').textContent=obj[2]?obj[1]+' ('+obj[2]+')':'추가 수치';amount.disabled=!obj[2];amount.placeholder=obj[2]?'미확인':'해당 없음';amount.value=obj[2]&&v!=null?v:'';modify()}
-item.onchange=()=>setItem(item.value);amount.oninput=modify;route.onchange=refresh;
+item.onchange=()=>setItem(item.value);amount.oninput=modify;route.onchange=()=>{modify();if(route.value==='custom')editJourney(5)};
 by('confirm').onclick=()=>{
  if(!confirmed){confirmed=true;refresh();if(innerWidth<=760)by('result').scrollIntoView({block:'nearest'});return}
  let o=selection();if(saved.some(q=>q.r===o.r&&q.k===o.k&&q.v===o.v))return notify('같은 조건이 이미 목록에 있습니다.');
  saved.push(o);write('pack',saved);notify('물품과 여정을 내 짐에 기록했습니다.');refresh()
 };
-function openPack(){modal('내 짐 · 조건별 기록', '<p class="small">이 기기에 품목과 수치, 여정만 보관합니다. 각 행은 한 물품의 비교 기록이며 누적 개수나 합산량은 판정하지 않습니다.</p>'+(saved.length?saved.map(({k,v,r},i)=>'<div class="indicator" style="border-bottom:1px solid var(--rule);padding:.75em 0"><div><b>'+info[k][0]+' '+(v?v+info[k][2]:'')+'</b><p class="small">'+routes[r].map(t=>legs[t][0].slice(0,2)).join(' → ')+'</p></div><div><button class="linkBtn" onclick="restore('+i+')">열기</button> <button onclick="removeOne('+i+')">삭제</button></div></div>').join(''):'<p>확정한 결과에서 ‘내 짐에 추가’를 눌러 보세요.</p>')+'<button class="white" onclick="go(6)">비교표 만들기</button> <button class="solid" style="margin-top:1em" onclick="go(5)">스캔으로 이동</button>')}
+function openPack(){modal('내 짐 · 조건별 기록', '<p class="small">이 기기에 품목과 수치, 여정만 보관합니다. 각 행은 한 물품의 비교 기록이며 누적 개수나 합산량은 판정하지 않습니다.</p>'+(saved.length?saved.map(({k,v,r},i)=>'<div class="indicator" style="border-bottom:1px solid var(--rule);padding:.75em 0"><div><b>'+info[k][0]+' '+(v?v+info[k][2]:'')+'</b><p class="small">'+(r.startsWith('custom-')?routes[r].map(t=>legs[t][1]).join(' / '):routes[r].map(t=>legs[t][0].slice(0,2)).join(' → '))+'</p></div><div><button class="linkBtn" onclick="restore('+i+')">열기</button> <button onclick="removeOne('+i+')">삭제</button></div></div>').join(''):'<p>확정한 결과에서 ‘내 짐에 추가’를 눌러 보세요.</p>')+'<button class="white" onclick="go(6)">비교표 만들기</button> <button class="solid" style="margin-top:1em" onclick="go(5)">스캔으로 이동</button>')}
 function removeOne(i){seenSaved.delete(itemKey(saved[i]));picked=picked.filter(o=>itemKey(o)!==itemKey(saved[i]));if(pending&&itemKey(pending)===itemKey(saved[i]))pending=null;saved.splice(i,1);write('pack',saved);refresh();openPack()}
-function restore(i){go(5);clearScan();let {k,v,r}=saved[i];route.value=r;setItem(k,v);confirmed=true;by('scanMsg').textContent='저장한 조건을 다시 불러왔습니다.';refresh()}
+function restore(i){go(5);clearScan();let {k,v,r,journey}=saved[i];if(validJourney(journey))useJourney(journey);route.value=r;setItem(k,v);confirmed=true;by('scanMsg').textContent='저장한 조건을 다시 불러왔습니다.';refresh()}
 function inspectRule(){modal('규정 레코드 예시','<p>마드리드 출발 라이언에어의 보조배터리 규칙</p><pre>'+esc(JSON.stringify({operating:'FR',from:'MAD',item:'power_bank',maxWh:100,maxPieces:2,cabin:'underseat_or_on_person',checked:'prohibited',verifiedAt,sourceUrl:sources.frbat},null,2))+'</pre>'+proof('frbat'))}
 function helpScan(){modal('스캔 도움말','<p>1. 단색 배경에 물건을 하나 놓고 라벨을 정면에서 촬영합니다. 영문과 숫자가 가로로 크게 보이게 하세요.</p><p>2. 로션·생수는 mL, 보조배터리는 Wh를 우선 읽습니다. mAh만 보이면 Wh 칸은 비워 둡니다. 가위 날 길이는 직접 입력합니다.</p><p>3. 라벨이 없으면 합성 윤곽으로 학습한 소형 분류기가 병·튜브·직사각형 기기·가위 후보를 찾습니다. 비슷한 모양이 섞이거나 배경이 복잡하면 인식이 어렵습니다. 휴대폰과 보조배터리는 반드시 직접 구분하세요.</p><p>4. 카메라를 사용할 수 없으면 기본 카메라로 찍은 사진을 선택하세요. PC에서는 Chrome 또는 Edge에서 내려받은 HTML을 직접 열어 보세요.</p><p class="small">사진 판독은 참고용이며 최종 측정은 공항 Sizer 기준입니다. 이 시연에서는 사진으로 가방 치수나 무게를 계산하지 않습니다.</p><details><summary>오픈소스 라이선스</summary>'+by('legal').innerHTML+'</details>')}
 
@@ -1001,7 +1110,8 @@ Object.assign(sources,{"ck1":"https://www.koreanair.com/contents/plan-your-trave
 );
 Object.assign(names,{aa:'AA 기본 운임',ck1:'KE 위탁',ck3:'FR 20kg 위탁',ck5:'AA 위탁',ck9:'BA 수하물',tpa:'TAP 위탁'});
 const scope=by('scope'),bagType=by('bagType'),bu=by('bu'),wu=by('wu'),bw=by('bw'),boxDims=[0,1,2].map(i=>by('b'+i));
-const networkChoices={all:['ke','ba','fr','tp','aa'],...routes};
+const networkChoices={all:['ke','ba','fr','tp','aa']};
+ if(activeJourney)scope.value=activeJourney.key;
 const tripTitle={all:'5개사 전체 · 대표 구간 비교',eu:'유럽 A · 인천–런던–마드리드–리스본',pt:'유럽 B · 인천–런던(공항 변경)–리스본–로마',us:'미국 · 인천–뉴욕–로스앤젤레스'};
 const carrierPolicy={
  KE:{cab:[55,40,20],kg:10,hold:158,w:23,ref:'kep ck1',fare:'일반석',limit:'세 변 합 115cm 또는 55×40×20cm · 개인 물품 합산 10kg',ticket:'일반석 1개 23kg 기준. 미주 비세이버는 2개, 각 23kg',notice:'개인 물품을 더해 10kg 이내'},
@@ -1043,7 +1153,7 @@ function swapUnits(inputs,ratio){inputs.forEach(e=>{if(e.value!=='')e.value=Numb
 bu.onchange=()=>{if(lastLen!==bu.value)swapUnits(boxDims,lastLen==='in'?2.54:1/2.54);lastLen=bu.value;bagTouched=true;drawReport()};
 wu.onchange=()=>{if(lastWeight!==wu.value)swapUnits([bw],lastWeight==='lb'?.45359237:1/.45359237);lastWeight=wu.value;drawReport()};
 [...boxDims,bw].forEach(e=>e.oninput=()=>{bagTouched=true;drawReport()});
-bagType.onchange=()=>{bagTouched=true;drawReport()};scope.onchange=drawReport;
+bagType.onchange=()=>{bagTouched=true;drawReport()};scope.onchange=()=>{drawReport();if(scope.value==='custom')editJourney(6)};
 function bagInput(){
  if(bagType.value==='none')return null;
  if(boxDims.some(e=>!Number.isFinite(+e.value)||+e.value<=0||+e.value*(bu.value==='cm'?1:2.54)>500)||bw.validity.badInput||bw.value!==''&&(!(Number(bw.value)>0)||!Number.isFinite(+bw.value)||+bw.value>500))return {error:'가방의 세 변을 양수로 입력하세요. 무게는 양수 또는 빈칸으로 두세요. 물품만 보려면 가방 종류에서 선택하세요.'};
@@ -1051,6 +1161,12 @@ function bagInput(){
  return {D,kg,hold:bagType.value==='hold',label:(bagType.value==='hold'?'위탁 가방':'기내 캐리어')+' 1개 · '+boxDims.map(e=>e.value).join('×')+bu.value+(bu.value==='in'?' ('+D.map(fmt).join('×')+'cm)':'')+' · '+(kg===null?'무게 미입력':bw.value+wu.value+(wu.value==='lb'?' ('+fmt(kg)+'kg)':''))}
 }
 function bagDecision(id,b){
+ if(customLegs.has(id)){
+  const match=customLegs.get(id);
+  if(match)return bagDecision(match,b);
+  const [air,line]=legs[id];
+  return {air,line,policy:'확인된 규격 없음',fare:'운임 미확인',status:'△',reason:'시연 규정 데이터 없음',extra:unknownPolicy,refs:''};
+ }
  let [air,line]=legs[id],code=air.slice(0,2),p=carrierPolicy[code],lim=b.hold?p.hold:p.cab,kg=b.hold?p.w:p.kg;
  let dims=b.D,sz=dims.reduce((a,v)=>a+v,0),bad=[],ask=[],extra=b.hold?p.ticket:p.notice;
  let cap=b.hold?(Array.isArray(lim)?lim.join('×')+'cm':'세 변 합 '+lim+'cm')+' · '+kg+'kg':p.limit;
@@ -1073,15 +1189,16 @@ const itemName=o=>info[o.k][0]+(info[o.k][2]?' '+(o.v===null?'수치 미확인':
 const reportNotice='대표 운임의 단일 가방과 물품별 1개를 비교합니다. 무료 위탁 포함량, 여러 개의 합산 무게, 공동운항, 위험물 특례와 검역은 따로 확인하세요.';
 const caption='O 기준 충족   △ 추가 확인   X 기준 초과 또는 현재 배치 불가';
 function reportData(){
- let b=bagInput(),ids=networkChoices[scope.value]||networkChoices.all;
+ if(scope.value==='custom')return {error:'내 여정 직접 입력을 눌러 비교할 공항을 입력하세요.'};
+ let b=bagInput(),ids=routes[scope.value]||networkChoices.all;
  if(b?.error)return {error:b.error};
  if(!b&&!picked.length)return {error:'직접 물품을 추가하거나 스캔 화면에서 품목을 확정해 주세요.'};
  let items=[],bags=b?ids.map(id=>bagDecision(id,b)):[],refs=new Set();
  for(let o of picked)for(let id of ids){
  let r=rule(id,o.k,o.v);items.push({...r,item:itemName(o)});
  }
- for(let t of [...bags,...items])for(let k of (t.ref||t.refs).split(' '))if(sources[k])refs.add(k);
- return {b,ids,items,bags,refs:[...refs],title:tripTitle[scope.value],stamp:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),headline:b?b.label:'가방 제외 · 물품만 비교'}
+ for(let t of [...bags,...items])for(let k of (t.ref??t.refs??'').split(' '))if(sources[k])refs.add(k);
+ return {b,ids,items,bags,refs:[...refs],title:scope.value===activeJourney?.key?'내 여정 · '+journeyTitle(activeJourney.journey):tripTitle[scope.value],stamp:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),headline:b?b.label:'가방 제외 · 물품만 비교'}
 }
 function makeTable(labels,rows){
  return '<div class="reportFrame"><table class="'+(labels.length===5?'items':'bags')+'"><thead><tr>'+labels.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,j)=>'<td data-name="'+labels[j]+'"><div>'+v+'</div></td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -1092,7 +1209,7 @@ function drawReport(){
  by('tokens').hidden=!picked.length;by('tokens').innerHTML=picked.map((o,i)=>'<button aria-label="'+esc(itemName(o))+' 비교에서 제외" onclick="removeEntry('+i+')">'+esc(itemName(o))+svg('close')+'</button>').join('');
  let r=reportData(),e=by('cmpPreview');by('excelBtn').disabled=by('printBtn').disabled=!!r.error;
  if(r.error){e.innerHTML='<div class="band">'+r.error+'</div>';return}
- let html='<div class="capTitle">'+esc(r.headline)+'<span class="little">'+r.ids.length+'개 항공사</span>'+(r.bags.length?'<span class="alertTag">가방 초과 '+r.bags.filter(x=>x.status==='X').length+'곳 · 추가 확인 '+r.bags.filter(x=>x.status==='△').length+'곳</span>':'')+'</div>';
+ let html='<div class="capTitle">'+esc(r.headline)+'<span class="little">'+r.ids.length+(scope.value==='all'?'개 항공사':'개 항공편')+'</span>'+(r.bags.length?'<span class="alertTag">가방 초과 '+r.bags.filter(x=>x.status==='X').length+'곳 · 추가 확인 '+r.bags.filter(x=>x.status==='△').length+'곳</span>':'')+'</div>';
  if(r.bags.length)html+=makeTable(['항공사 · 구간','대표 약관','내 가방 판정','확인할 조건'],r.bags.map(a=>[a.air+'<small>'+a.line+' · '+a.fare+'</small>',a.policy,pill(a.status)+a.reason,a.extra]));
  if(r.items.length)html+='<div class="capTitle sub">물품별 반입 비교</div>'+makeTable(['항공사 · 구간','물품','기내','위탁','판정 근거와 행동'],r.items.map(a=>[a.air+'<small>'+a.route+'</small>',a.item,pill(a.c),pill(a.h),a.why]));
  html+=proof(r.refs.join(' '));e.innerHTML=html;
