@@ -1,0 +1,52 @@
+{
+  "code": "LO",
+  "name": "LOT 폴란드항공",
+  "scope": "바르셀로나–바르샤바 및 바르샤바–인천 일반석",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
+  "sources": {
+    "baggage": "https://www.lot.com/lk/en/journey/baggage/short-haul-baggage",
+    "longHaul": "https://www.lot.com/in/en/journey/baggage/long-haul-baggage",
+    "checked": "https://www.lot.com/se/en/help-center/baggage/baggage-allowance-according-to-travel-class",
+    "personal": "https://www.lot.com/vn/en/help-center/baggage/what-can-i-take-on-board-besides-carry-on-baggage"
+  },
+  "carryOn": {
+    "personalCm": [
+      40,
+      35,
+      12
+    ],
+    "personalKg": 2,
+    "cm": [
+      55,
+      40,
+      23
+    ],
+    "kg": 8
+  },
+  "checked": {
+    "perBagKg": 23,
+    "sumCm": 158
+  },
+  "fares": [
+    {
+      "id": "saver",
+      "label": "Saver",
+      "count": 1,
+      "checkedPieces": 0
+    },
+    {
+      "id": "standard",
+      "label": "Standard",
+      "count": 1,
+      "checkedPieces": 1
+    },
+    {
+      "id": "flex",
+      "label": "Flex",
+      "count": 1,
+      "checkedPieces": 1
+    }
+  ],
+  "note": "개인 소지품은 좌석 아래에 넣어야 해요. 위탁 허용량은 발권한 운임과 노선을 확인하세요."
+}

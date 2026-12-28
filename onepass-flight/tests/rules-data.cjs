@@ -14,7 +14,7 @@ const { examples } = require("../lib/examples");
 
 const dir = `${__dirname}/../data/airlines`;
 const files = fs.readdirSync(dir).sort();
-assert.deepEqual(files, ["7C.json", "AF.json", "KE.json", "LJ.json", "OZ.json", "RF.json", "TW.json", "YP.json", "ZE.json"]);
+assert.deepEqual(files, ["7C.json", "AF.json", "FR.json", "KE.json", "LJ.json", "LO.json", "OZ.json", "RF.json", "TP.json", "TW.json", "U2.json", "YP.json", "ZE.json"]);
 for (const file of files) {
   const rule = require(`${dir}/${file}`);
   assert.equal(`${rule.code}.json`, file);
@@ -37,6 +37,32 @@ const fees = (number, fare) => renderToStaticMarkup(createElement(ExcessBaggage,
 assert.match(fees("7C102", "basic"), /최초 15 kg은 15,000원, 이후 추가 5 kg은 10,000원/);
 assert.match(fees("KE901", "economy"), /2번째 가방 130,000원, 3번째부터는 개당 200,000원/);
 
+const europe = examples[0].legs.map((l,i)=>({...l,id:String(i)}));
+const { summarize, JourneySummary } = require("../app/journey-summary");
+const { assess } = require("../app/bag-check");
+const rules = europe.map(limits);
+assert.ok(rules.every(Boolean));
+assert.deepEqual(rules.map(r=>r.pieces),[1,0,0,1,1,1]);
+assert.deepEqual(rules.map(r=>r.count),[1,0,0,1,1,1]);
+const summary = summarize(rules);
+assert.equal(summary.noBag,true);
+assert.match(summary.cabin,/개인 소지품 1개만 · 2 kg/);
+assert.match(summary.extra,/40 × 30 × 12 cm/);
+const screen = renderToStaticMarkup(createElement(JourneySummary,{segments:europe}));
+assert.equal((screen.match(/<summary /g)||[]).length,6);
+assert.doesNotMatch(screen,/아직 지원하지 않는 구간|좌석 정보가 없어요/);
+const bag = {mode:"cabin",h:"40",w:"30",d:"12",kg:"2"};
+assert.equal(assess(europe[1],[bag],true).label,"가능");
+assert.equal(assess(europe[2],[bag],true).label,"확인 필요");
+assert.equal(assess(europe[2],[{...bag,d:"21"}],true).label,"기준 초과");
+assert.equal(assess(europe[4],[{...bag,kg:"2.1"}],true).label,"기준 초과");
+assert.equal(assess(europe[4],[bag,{...bag,h:"55",w:"40",d:"23",kg:"8"}],true).label,"가능");
+assert.equal(assess(europe[3],[{...bag,h:"55",w:"40",d:"25",kg:"10"}],true).label,"가능");
+assert.equal(limits({...europe[2],fare:"regular"}).kg,10);
+assert.equal(limits({...europe[2],fare:"plus"}).perBag,20);
+assert.equal(limits({...europe[3],fare:"discount"}).pieces,0);
+assert.equal(limits({...europe[4],fare:"saver"}).pieces,0);
+assert.equal(limits({...europe[2],flight:{...europe[2].flight,codeshare:true}}),null);
 // Editing the data alone changes both the calculation and the wording.
 const jeju = require(`${dir}/7C.json`);
 jeju.fares.find(f => f.id === "standard").checkedKg = 17;

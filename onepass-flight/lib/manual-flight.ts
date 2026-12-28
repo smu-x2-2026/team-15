@@ -7,6 +7,8 @@ export type Details = {
   airline?:string; offset?:string;
 };
 const airports = new Map<string,Airport>();
+// Keep Heathrow available when editing trips saved before the example changed.
+airports.set("LHR",{code:"LHR",icao:"EGLL",name:"런던 히스로",location:{lat:51.47,lon:-0.45},scheduledLocal:null});
 for (const {legs} of examples) {
   for (const {flight} of legs) {
     for (const airport of [flight.departure,flight.arrival]) airports.set(airport.code,airport);
@@ -15,6 +17,7 @@ for (const {legs} of examples) {
 const airlines:Record<string,string>={
   KE:"대한항공", OZ:"아시아나항공", "7C":"제주항공", TW:"TW", LJ:"진에어", ZE:"이스타항공", RF:"에어로케이", YP:"에어프레미아", BX:"에어부산", RS:"에어서울", AF:"Air France",
   BA:"British Airways", TP:"TAP Air Portugal", LO:"LOT Polish Airlines",
+  U2:"easyJet", FR:"Ryanair",
 };
 export const suggestedAirline=(number:string)=>airlines[number.replace(/\s/g,"").toUpperCase().slice(0,2)]??"";
 export const airportList=Array.from(airports.values());

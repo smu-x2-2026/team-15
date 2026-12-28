@@ -1,0 +1,50 @@
+{
+  "code": "FR",
+  "name": "라이언에어",
+  "scope": "런던 스탠스테드–포르투",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
+  "sources": {
+    "baggage": "https://help.ryanair.com/hc/en-me/articles/12888036565521-Ryanair-s-Bag-Policy",
+    "fares": "https://help.ryanair.com/hc/en-gb/articles/12888555638161-What-are-Ryanair-s-fare-bundle-options"
+  },
+  "carryOn": {
+    "personalCm": [
+      40,
+      30,
+      20
+    ],
+    "personalKg": null,
+    "cm": [
+      55,
+      40,
+      20
+    ],
+    "kg": 10
+  },
+  "checked": {
+    "perBagKg": 20,
+    "sumCm": null
+  },
+  "fares": [
+    {
+      "id": "basic",
+      "label": "Basic",
+      "count": 0,
+      "checkedPieces": 0
+    },
+    {
+      "id": "regular",
+      "label": "Regular",
+      "count": 1,
+      "checkedPieces": 0
+    },
+    {
+      "id": "plus",
+      "label": "Plus",
+      "count": 0,
+      "checkedPieces": 1
+    }
+  ],
+  "note": "작은 가방은 좌석 아래에 넣어야 해요. Regular는 큰 기내 가방 1개, Plus는 위탁 가방 1개를 포함해요."
+}

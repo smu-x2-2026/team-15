@@ -7,7 +7,7 @@ export type BagSize = { h:number; w:number; d:number };
 export function commonCabinSize(segments:Segment[]):BagSize|null {
   const rules = segments.map(limits);
   if (!rules.length || rules.some(r => !r?.count)) return null;
-  const size = { h:common.cabinHeightCm, w:Math.min(...rules.map(r => r!.width)), d:Math.min(...rules.map(r => r!.depth)) };
+  const size = { h:Math.min(...rules.map(r=>r!.height??common.cabinHeightCm)), w:Math.min(...rules.map(r => r!.width)), d:Math.min(...rules.map(r => r!.depth)) };
   return Object.values(size).every(n => Number.isFinite(n) && n>0) ? size : null;
 }
 

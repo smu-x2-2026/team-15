@@ -13,6 +13,10 @@
 | `airlines/ZE.json` | 이스타항공 |
 | `airlines/RF.json` | 에어로케이 |
 | `airlines/YP.json` | 에어프레미아 국제선 |
+| `airlines/U2.json` | 이지젯 프라하–런던 게트윅 스탠다드 |
+| `airlines/FR.json` | 라이언에어 스탠스테드–포르투, 프라하–스탠스테드 |
+| `airlines/TP.json` | TAP 포르투갈항공 일부 유럽 노선 일반석 |
+| `airlines/LO.json` | LOT 폴란드항공 바르샤바–바르셀로나·마드리드·인천 일반석 |
 | `unconfirmed.json` | 공식 페이지를 열지 못해 숫자를 넣지 않은 항공사(에어부산, 에어서울) |
 | `common.json` | 함께 쓰는 크기 기준 |
 

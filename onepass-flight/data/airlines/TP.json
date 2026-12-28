@@ -1,0 +1,50 @@
+{
+  "code": "TP",
+  "name": "TAP 포르투갈항공",
+  "scope": "리스본–바르셀로나 등 유럽 노선 일반석",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
+  "sources": {
+    "baggage": "https://www.flytap.com/en-co/information/baggage/hand-baggage",
+    "checked": "https://www.flytap.com/en-gb/information/baggage/hold-baggage"
+  },
+  "carryOn": {
+    "personalCm": [
+      40,
+      30,
+      15
+    ],
+    "personalKg": 2,
+    "cm": [
+      55,
+      40,
+      25
+    ],
+    "kg": 10
+  },
+  "checked": {
+    "perBagKg": 23,
+    "sumCm": 158
+  },
+  "fares": [
+    {
+      "id": "discount",
+      "label": "Discount",
+      "count": 1,
+      "checkedPieces": 0
+    },
+    {
+      "id": "classic",
+      "label": "Classic",
+      "count": 1,
+      "checkedPieces": 1
+    },
+    {
+      "id": "plus",
+      "label": "Plus",
+      "count": 1,
+      "checkedPieces": 1
+    }
+  ],
+  "note": "개인 소지품은 좌석 아래에 넣어야 해요. 추가 구매와 회원 혜택은 예약 내역에서 확인하세요."
+}

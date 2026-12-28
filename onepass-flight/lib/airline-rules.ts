@@ -10,9 +10,14 @@ import * as trinity from "../data/airlines/TW.json";
 import * as airPremia from "../data/airlines/YP.json";
 import * as eastar from "../data/airlines/ZE.json";
 import unconfirmed from "../data/unconfirmed.json";
+import * as easyJet from "../data/airlines/U2.json";
+import * as ryanair from "../data/airlines/FR.json";
+import * as tap from "../data/airlines/TP.json";
+import * as lot from "../data/airlines/LO.json";
+export {easyJet,ryanair,tap,lot};
 
 export { common, jejuAir, airFrance, koreanAir, jinAir, asiana, trinity, eastar, aeroK, airPremia, unconfirmed };
 export const won = (price: number) => price.toLocaleString("en-US") + "원";
 export const personalItemSize = common.personalItemCm.join(" × ") + " cm";
-export const cabinSize = (rule: { width: number; depth: number }) =>
-  `${common.cabinHeightCm} × ${rule.width} × ${rule.depth} cm`;
+export const cabinSize = (rule: { height?:number; width: number; depth: number }) =>
+  `${rule.height ?? common.cabinHeightCm} × ${rule.width} × ${rule.depth} cm`;

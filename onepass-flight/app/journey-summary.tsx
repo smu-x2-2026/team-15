@@ -65,7 +65,7 @@ export function JourneySummary({segments,onSeat}: {
         return <details key={row.id} className="group">
           <summary className="grid cursor-pointer grid-cols-2 items-center gap-2 py-3 hover:bg-[#f5f9fb] sm:grid-cols-[1.35fr_1fr_1fr_auto]">
             <span className="col-span-2 grid text-sm sm:col-span-1"><b>{row.label}</b>{info?.name ?? row.flight.airline}</span>
-            <span className="grid text-sm text-[#17445e]">기내<b>{!r?"확인 필요":r.count ? `${r.count}개 · 합계 ${r.kg} kg`:"개인 소지품만"}</b></span>
+            <span className="grid text-sm text-[#17445e]">기내<b>{!r?"확인 필요":r.count ? `${r.count}개 · ${r.separateWeights?"":"합계 "}${r.kg} kg`:"개인 소지품만"}</b></span>
             <span className="grid text-sm text-[#884318]">무료 위탁<b>{single?.noBag ? "미포함" : single?.checked ?? "확인 필요"}</b></span>
             <span className="text-sm font-bold text-[#356785] group-open:hidden">상세 규정 ＋</span>
             <span className="hidden text-sm font-bold text-[#356785] group-open:block">접기 −</span>

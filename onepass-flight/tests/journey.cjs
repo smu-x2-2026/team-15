@@ -22,9 +22,9 @@ Object.defineProperty(globalThis,"localStorage",{value:{
 const legs=examples[0].legs.map(l=>({...l,id:flightId(l.flight)}));
 const f=legs[0].flight;
 assert.deepEqual(legs.map(({flight:g})=>g.departure.code+"-"+g.arrival.code),
-  ["ICN-CDG","PRG-LHR","LHR-OPO","LIS-BCN","BCN-WAW","WAW-ICN"]);
-assert.equal(legs[2].flight.arrival.name,"포르투");
-assert.equal(legs[3].flight.arrival.name,"바르셀로나");
+  ["ICN-CDG","PRG-LGW","STN-OPO","LIS-BCN","BCN-WAW","WAW-ICN"]);
+assert.match(legs[2].flight.arrival.name,/포르투 프란시스쿠/);
+assert.match(legs[3].flight.arrival.name,/바르셀로나 엘프라트/);
 const at=departureInstant(f.departure);
 const original=snapshot(legs,false);
 localStorage.setItem(storageKey,JSON.stringify([original.token]));
@@ -32,7 +32,7 @@ const legacy=savedTrips()[0];
 const after=remember(snapshot(legs.slice(1),false),legacy,"Europe");
 assert.equal(after.length,1);
 assert.equal(after[0].localId,legacy.localId);
-assert.equal(nextDeparture(savedTrips(),at-1).next.flight.number,"BA861");
+assert.equal(nextDeparture(savedTrips(),at-1).next.flight.number,legs[1].flight.number);
 assert.throws(()=>forget(legacy),StaleTrip);
 const two=remember(original,undefined,"Other");
 const keep=bookingKey(false,legs[1].id),remove=bookingKey(false,legs[0].id);
@@ -52,7 +52,7 @@ assert.match(render(Upcoming,{next:next(delay),now:at+1}),/원래 예정 시각/
 assert.match(render(Upcoming,{next:next({...f,status:"Delayed"},at+1),now:at+1}),/재확인 필요/);
 const cancelled=simulateUpdate(f,"cancel");
 for(const status of ["Canceled","Cancelled","EnRoute","Approaching","Departed","Arrived"]) {
-  assert.equal(next({...f,status}).flight.number,"BA861");
+  assert.equal(next({...f,status}).flight.number,legs[1].flight.number);
 }
 assert.match(render(Alerts,{legs:changes(cancelled)}),/결항/);
 assert.match(render(FlightUpdates,{legs,now:at-1}),/운항 정보 새로고침/);
