@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root { color-scheme: light; }
+body { background: #f6f9fa; color: #112d42; font-family: "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; }
+button:not(:disabled) { cursor: pointer; }
+.shell { width: min(1248px, calc(100% - 32px)); margin-inline: auto; }
+.sky, .vista {
+  background-color: #154873;
+  background-image: linear-gradient(90deg, #071e34e8, #0b2e477f 49%, #0b264110), url("/sky.webp");
+  background-size: cover;
+  background-position: center;
+}
+.vista { background-position: center 44%; }
+@media(max-width: 600px) {
+  .sky {
+    background-image: linear-gradient(#08243cee, #08243c4d 55%, #08243c88), url("/sky.webp");
+    background-position: 78% center;
+  }
+}
+
