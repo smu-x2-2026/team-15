@@ -5,7 +5,7 @@ import { AirFranceBaggage } from "./air-france-baggage";
 import { JejuAirBaggage } from "./jeju-air-baggage";
 import { isAirFranceLisbon, isJejuAirDomestic } from "../lib/baggage-rules";
 import type { Flight } from "../lib/flight";
-import { cabinSize, common, koreanAir as rules, personalItemSize } from "../lib/airline-rules";
+import { cabinTotalLabel, common, koreanAir as rules, koreanCabinSize, personalItemSize } from "../lib/airline-rules";
 import {
   isKoreanAirFlight, koreanAirAllowance, koreanAirCarryOn, koreanAirChecked,
   type KoreanAirFare,
@@ -37,11 +37,12 @@ export function BaggageCard({ flight, className, segment, fare }: {
               <dl className="grid gap-3">
                 <div className="rounded-xl bg-[#eef5f8] p-3.5">
                   <dt className="text-sm font-bold text-[#36566b]">기내 수하물</dt>
-                  <dd className="mt-1 font-bold">가방 {allowance.carryOn.count}개 · {allowance.carryOn.kg} kg 이내</dd>
-                  <dd className="mt-1 text-sm leading-relaxed">가방 무게는 합계 기준이에요. 가방당 세 변 합 {rules.carryOn.sumCm} cm 또는 {cabinSize(rules.carryOn)} 이내예요.</dd>
+                  <dd className="mt-1 font-bold">{allowance.carryOn.personalItem
+                    ? cabinTotalLabel(allowance.carryOn.count, allowance.carryOn.kg)
+                    : `가방 ${allowance.carryOn.count}개 · 합계 ${allowance.carryOn.kg} kg 이내`}</dd>
+                  <dd className="mt-1 text-sm leading-relaxed">가방당 {koreanCabinSize}</dd>
                   {allowance.carryOn.personalItem && <dd className="mt-1 text-sm">
                     개인 소지품 1개 · {personalItemSize} 이내
-                    {allowance.carryOn.count === 1 && ` · 기본 기준에서는 가방과 합쳐 ${allowance.carryOn.kg} kg 이내`}
                   </dd>}
                 </div>
                 <div className="rounded-xl bg-[#fff2e7] p-3.5">

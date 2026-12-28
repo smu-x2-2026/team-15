@@ -1,6 +1,7 @@
 import { policy } from "../lib/extra-airlines";
 import { isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
-import { jejuCabinLabel } from "./jeju-air-baggage";
+import { cabinTotalLabel, koreanCabinSize } from "../lib/airline-rules";
+import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { checkedNote } from "../lib/baggage-source";
 import { BaggageCard } from "./baggage-card";
 
@@ -21,7 +22,8 @@ export function JourneySummary({segments,onSeat}: {
   });
   const rules = rows.flatMap(row => row.rule ? [row.rule] : []);
   const summary = rules.length === rows.length ? summarize(rules) : null;
-  const jejuTotal = rows.some(row => isJejuAirDomestic(row.flight)) &&
+  const koreanOnly = rows.every(row => isKoreanAirFlight(row.flight));
+  const combinedTotal = rows.some(row => isJejuAirDomestic(row.flight) || isKoreanAirFlight(row.flight)) &&
     rules.every(r => r.count && r.personalItem && !r.separateWeights && !r.unverifiedPersonal);
   const weightChecks = new Set(rows.flatMap(({rule, info}) =>
     rule?.separateWeights && rule.personalKg == null && info ? [info.name] : []
@@ -47,10 +49,10 @@ export function JourneySummary({segments,onSeat}: {
       {summary ? <dl className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-[#eaf4fa] p-4 text-[#163f58]">
           <dt className="text-sm font-bold">기내 수하물</dt>
-          <dd className="my-1 text-xl font-extrabold">{jejuTotal
-            ? jejuCabinLabel(Math.min(...rules.map(r => r.count)), Math.min(...rules.map(r => r.kg)))
+          <dd className="my-1 text-xl font-extrabold">{combinedTotal
+            ? cabinTotalLabel(Math.min(...rules.map(r => r.count)), Math.min(...rules.map(r => r.kg)))
             : summary.cabin}</dd>
-          <dd className="text-sm">{summary.size}</dd>
+          <dd className="text-sm">{koreanOnly ? `가방당 ${koreanCabinSize}` : summary.size}</dd>
           <dd className="text-sm">{summary.extra}</dd>
           {segments.length > 1 && weightChecks.size > 0 && (
             <dd className="mt-2 text-sm font-bold text-[#934218]">
@@ -75,12 +77,12 @@ export function JourneySummary({segments,onSeat}: {
     <div className="divide-y divide-[#dbe7ee] border-y border-[#dbe7ee]">
       {rows.map(row=>{
         const r=row.rule, info=row.info, single=r && summarize([r]);
-        const jeju = isJejuAirDomestic(row.flight);
+        const combined = isJejuAirDomestic(row.flight) || (isKoreanAirFlight(row.flight) && r?.personalItem);
         return <details key={row.id} className="group">
           <summary className="grid cursor-pointer grid-cols-2 items-center gap-2 py-3 hover:bg-[#f5f9fb] sm:grid-cols-[1.35fr_1fr_1fr_auto]">
             <span className="col-span-2 grid text-sm sm:col-span-1"><b>{row.label}</b>{info?.name ?? row.flight.airline}</span>
-            <span className="grid text-sm text-[#17445e]">{jeju ? "기내 수하물" : "기내"}<b>{!r ? "확인 필요"
-              : jeju ? jejuCabinLabel(r.count, r.kg)
+            <span className="grid text-sm text-[#17445e]">{combined ? "기내 수하물" : "기내"}<b>{!r ? "확인 필요"
+              : combined ? cabinTotalLabel(r.count, r.kg)
               : r.count ? `${r.count}개 · ${r.separateWeights?"":"합계 "}${r.kg} kg` : "개인 소지품만"}</b></span>
             <span className="grid text-sm text-[#884318]">무료 위탁<b>{single?.noBag ? "미포함" : single?.checked ?? "확인 필요"}</b></span>
             <span className="text-sm font-bold text-[#356785] group-open:hidden">상세 규정 ＋</span>
