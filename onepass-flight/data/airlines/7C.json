@@ -26,5 +26,6 @@
     "currency": "KRW",
     "online": { "firstKg": 15, "firstPrice": 15000, "extraKg": 5, "extraPrice": 10000, "hoursBefore": 24 },
     "airportPerKg": 3000
-  }
+  },
+  "crossCheckedAt": "2026-12-28"
 }

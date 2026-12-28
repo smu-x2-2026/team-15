@@ -16,12 +16,23 @@
 | `unconfirmed.json` | 공식 페이지를 열지 못해 숫자를 넣지 않은 항공사(에어부산, 에어서울) |
 | `common.json` | 함께 쓰는 크기 기준 |
 
-## 확인한 날 두 가지
+## 확인한 날
 
 - `aiCheckedAt`: AI가 공식 페이지를 읽고 무료 수하물 숫자를 맞춰 본 날이다. 초과 요금은 포함하지 않는다. 사람이 확인했다는 뜻이 아니다.
 - `verifiedAt`: 사람이 원문과 대조를 마친 날이다.
 
 진에어·에어부산·에어서울 공식 사이트는 자동 접속을 막아 2026-12-28에 읽지 못했다. 막힌 페이지를 우회하지 말고 사람이 직접 열어 확인한다.
+
+## OpenAI 이중 점검
+
+`scripts/check-rules.cjs`는 OpenAI가 공식 사이트에서 찾은 숫자를 저장된 값과 비교한다. 내 컴퓨터에서만 실행하고 앱은 부르지 않는다. 지금은 제주항공(`7C`)만 된다. OpenAI에는 저장된 값을 알려 주지 않는다.
+
+1. `node scripts/check-rules.cjs 7C`: 점검할 항목만 보여 준다. 무료다.
+2. `.env.local`에 `OPENAI_API_KEY`를 넣고 `node scripts/check-rules.cjs 7C --run`: 실제로 점검한다. **요금이 나온다.** 키가 없으면 예시만 보여 준다.
+3. "다름"이면 사람이 공식 주소를 열어 본 뒤 `--apply --accept=항목이름`으로 승인한 것만 넣는다. "못 찾음"은 미확인으로 둔다. OpenAI가 페이지를 연 기록이 없으면 도구가 그 공식 페이지를 직접 받아 인용 문구를 찾고, 있을 때만 인정한다.
+4. 모두 일치하면 `node scripts/check-rules.cjs 7C --apply`로 점검 날짜 `crossCheckedAt`을 적는다. AI 점검일이며 사람이 확인한 `verifiedAt`과 다르다.
+
+숫자를 승인해 바꾸면 `verifiedAt`은 `null`로 돌아간다.
 
 ## 규정 API
 
