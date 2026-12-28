@@ -20,9 +20,10 @@ assert.deepEqual(jeju, {h: 55, w: 40, d: 20});
 // Each side uses the strictest leg: Air France allows 35 x 25, Korean Air 40 x 20.
 const portugal = trip("포르투갈 여행");
 assert.deepEqual(commonCabinSize(portugal), {h: 55, w: 35, d: 20});
-// Basic fare has no cabin bag, and the Europe trip has airlines without rules.
+// Basic fares do not include a full-size cabin bag.
 assert.equal(commonCabinSize(portugal.map(l => l.flight.number === "AF1124" ? {...l, fare: "basic"} : l)), null);
 assert.equal(commonCabinSize(trip("유럽 한 달 여행")), null);
+assert.deepEqual(commonCabinSize(trip("유럽 한 달 여행").slice(3)),{h:55,w:40,d:23});
 assert.equal(commonCabinSize([]), null);
 
 assert.equal(label(empty, jeju), "가방 1 크기 그림 · 높이 기준 55 cm, 너비 기준 40 cm, 깊이 기준 20 cm");

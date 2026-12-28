@@ -13,6 +13,8 @@ const sites:Record<string,[string,string]>={
   DL:["델타항공","www.delta.com/flightstatus/"],
   AF:["에어프랑스","wwws.airfrance.fr/en/flight-status"],
   BA:["영국항공","www.britishairways.com/travel/flightstatus/public/en_us"],
+  U2:["이지젯","www.easyjet.com/en/flight-tracker"],
+  FR:["라이언에어","help.ryanair.com/hc/en-us/articles/12890452972561-How-can-I-check-if-my-flight-is-on-time"],
   LO:["LOT","www.lot.com/us/en/flight-status"],
   TP:["TAP","www.flytap.com/en-us/flight-information"],
   CX:["캐세이퍼시픽","www.cathaypacific.com/cx/ko_KR/prepare-trip/flight-status.html"]
@@ -29,7 +31,7 @@ export function OfficialStatus({flight:f,demo,notice=false,brief=false}:{flight:
     {!brief && <div className="flex flex-wrap items-center gap-x-3">
       {site && <a className="inline-flex min-h-9 items-center font-bold text-[#125678] underline underline-offset-4 hover:text-[#103b53]"
         href={"https://"+site[1]} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-        {site[0]} 공식 출도착 조회<span className="sr-only"> {f.number} 새 창</span>
+        {site[0]} {site===sites.FR?"운항 확인 방법":"공식 출도착 조회"}<span className="sr-only"> {f.number} 새 창</span>
       </a>}
       <span>{demo?"예시 일정 · 실제 조회 없음":manual?"직접 입력 · 운항 미조회":checkedLabel(f)}</span>
     </div>}

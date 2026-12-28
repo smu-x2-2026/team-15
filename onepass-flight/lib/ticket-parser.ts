@@ -1,5 +1,10 @@
+import { easyJet, ryanair, tap, lot } from "./airline-rules";
 export type Ticket = { number:string; date:string; fare:string };
 const brands: Record<string, [string,string,RegExp][]> = {
+  U2:easyJet.fares.map(f=>[f.id,f.label,/\bSTANDARD\b|스탠다드/]),
+  FR:ryanair.fares.map(f=>[f.id,f.label,new RegExp("\\b"+f.label+"\\b")]),
+  TP:tap.fares.map(f=>[f.id,f.label,new RegExp("\\b"+f.label+"\\b")]),
+  LO:lot.fares.map(f=>[f.id,f.label,new RegExp("\\b"+f.label+"\\b")]),
   KE:[["saver","일반석 · 세이버",/\bSAVER\b|세이버/],["economy","일반석 · 세이버 제외",/ECONOMY\s*(?:STANDARD|FLEX|CLASSIC)|일반석\s*(?:스탠다드|플렉스)|세이버\s*제외/],["prestige","프레스티지석",/PRESTIGE|BUSINESS|프레스티지|비즈니스/],["premium","프리미엄석",/PREMIUM|프리미엄/],["first","일등석",/\bFIRST\b|일등석/],["cabin","일반석 · 세부 운임 미확인",/ECONOMY|일반석|이코노미/]],
   AF:[["basic","일반석 · Basic",/\bBASIC\b|베이직/],["light","일반석 · Light",/\bLIGHT\b|라이트/],["standard","일반석 · Standard",/\bSTANDARD\b|스탠다드|스탠더드/],["flex","일반석 · Flex",/\bFLEX\b|플렉스/]],
   "7C":[["basic","베이직",/\bBASIC\b|베이직/],["standard","스탠다드",/\bSTANDARD\b|스탠다드|스탠더드/],["biz-lite","BIZ LITE",/BIZ[\s-]*LITE|비즈\s*라이트/]],
@@ -10,7 +15,7 @@ const brands: Record<string, [string,string,RegExp][]> = {
   RF:[["standard","Standard",/\bSTANDARD\b|스탠다드/],["basic-lite","Basic Lite",/BASIC\s*LITE|베이직\s*라이트/],["ultra-lite","Ultra Lite",/ULTRA\s*LITE|울트라\s*라이트/]],
   YP:[["lite","이코노미 Lite",/\bLITE\b|라이트/],["standard","이코노미 Standard",/\bSTANDARD\b|스탠다드/],["flex","이코노미 Flex",/\bFLEX\b|플렉스/],["wide","와이드 프리미엄",/WIDE\s*PREMIUM|와이드\s*프리미엄/]],
 };
-const prefixes:Record<string,string>={KAL:"KE",AFR:"AF",JJA:"7C",AAR:"OZ",JNA:"LJ",TWB:"TW",ESR:"ZE",EOK:"RF",APZ:"YP"};
+const prefixes:Record<string,string>={KAL:"KE",AFR:"AF",JJA:"7C",AAR:"OZ",JNA:"LJ",TWB:"TW",ESR:"ZE",EOK:"RF",APZ:"YP",RYR:"FR",EZY:"U2",EJU:"U2",EZS:"U2",TAP:"TP",LOT:"LO"};
 export function airlineCode(number:string) {
   const n=number.toUpperCase().replace(/\s/g,"");
   return prefixes[n.slice(0,3)]??n.slice(0,2);
@@ -18,6 +23,7 @@ export function airlineCode(number:string) {
 export function fareChoices(number:string) { return brands[airlineCode(number)]??[]; }
 function readFare(number:string, block:string) {
   const code=airlineCode(number);
+  if (code==="FR" && /FAMILY\s*PLUS|FLEXI\s*PLUS|VALUE\s*PLUS/.test(block)) return "";
   if (code==="AF" && /PREMIUM|BUSINESS|비즈니스|프리미엄/.test(block)) return "";
   if (code==="KE" && /세이버\s*제외/.test(block)) return "economy";
   const candidates=fareChoices(number).filter(([, ,pattern])=>pattern.test(block));

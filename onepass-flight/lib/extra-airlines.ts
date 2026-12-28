@@ -1,5 +1,33 @@
 import type { Airport, Flight } from "./flight";
-import { aeroK, airPremia, asiana, common, eastar, jejuAir, jinAir, trinity } from "./airline-rules";
+import { easyJet, ryanair, tap, lot, aeroK, airPremia, asiana, common, eastar, jejuAir, jinAir, trinity } from "./airline-rules";
+
+const european = {U2:easyJet, FR:ryanair, TP:tap, LO:lot};
+const routes = {
+  U2:["PRG-LGW"], FR:["STN-OPO","PRG-STN"],
+  TP:["LIS-BCN","LHR-OPO","LGW-OPO","LHR-LIS","LIS-MAD"],
+  LO:["BCN-WAW","WAW-ICN","MAD-WAW"],
+};
+
+function europeanPolicy(f:Flight, code:keyof typeof european) {
+  const data = european[code];
+  const from = f.departure.code, to = f.arrival.code;
+  const covered = routes[code].includes(from+"-"+to) || routes[code].includes(to+"-"+from);
+  const {cm,kg,personalCm,personalKg} = data.carryOn;
+  return {
+    name:data.name, source:data.sources.baggage, sourceLabel:"공식 수하물 안내",
+    region:from+" → "+to, choices:covered ? data.fares : [], note:data.note,
+    rule:(fare:string)=>{
+      const selected = data.fares.find(item=>item.id===fare)!;
+      return {
+        count:selected.count, kg:selected.count ? kg : personalKg ?? Infinity,
+        height:cm[0], width:cm[1], depth:cm[2], personalItem:true, personalCm,
+        personalKg:personalKg ?? undefined, separateWeights:true,
+        total:Infinity, pieces:selected.checkedPieces, perBag:data.checked.perBagKg ?? Infinity,
+        holdSize:data.checked.sumCm,
+      };
+    },
+  };
+}
 
 export const twSource = trinity.sources.baggage;
 export const ljSource = jinAir.sources.domestic;
@@ -9,6 +37,10 @@ function checked(rule:{totalKg?:number;pieces?:number;perBagKg?:number;sumCm:num
 }
 export function carrier(f:Flight) {
   const name = f.airline ?? "";
+  if (/^(U2|EZY|EJU|EZS)\d/.test(f.number)) return "U2";
+  if (/^(FR|RYR)\d/.test(f.number)) return "FR";
+  if (/^(TP|TAP)\d/.test(f.number)) return "TP";
+  if (/^(LO|LOT)\d/.test(f.number)) return "LO";
   if (/^(OZ|AAR)\d/.test(f.number) || /^(Asiana|아시아나)/i.test(name)) return "OZ";
   if (/^(LJ|JNA)\d/.test(f.number) || /^(Jin Air|JinAir|진에어)/i.test(name)) return "LJ";
   if (/^(TW|TWB)\d/.test(f.number) || /^(T.?way|Trinity Airways|티웨이|트리니티)/i.test(name)) return "TW";
@@ -20,6 +52,7 @@ export function carrier(f:Flight) {
 export function policy(f:Flight) {
   const code = carrier(f);
   if (!code) return;
+  if (code==="FR" || code==="U2" || code==="TP" || code==="LO") return europeanPolicy(f,code);
   const domestic = korean(f.departure) && korean(f.arrival);
   const other = korean(f.departure) ? f.arrival : korean(f.arrival) ? f.departure : null;
   const airport = other?.code ?? "";

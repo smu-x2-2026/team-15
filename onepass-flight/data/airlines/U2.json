@@ -1,0 +1,38 @@
+{
+  "code": "U2",
+  "name": "이지젯",
+  "scope": "프라하–런던 게트윅",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
+  "sources": {
+    "baggage": "https://www.easyjet.com/en/help/baggage/cabin-bag-and-hold-luggage",
+    "fares": "https://www.easyjet.com/en/buy/flights?WT.mc_id=100400&res=GB"
+  },
+  "carryOn": {
+    "personalCm": [
+      45,
+      36,
+      20
+    ],
+    "personalKg": 15,
+    "cm": [
+      56,
+      45,
+      25
+    ],
+    "kg": 15
+  },
+  "checked": {
+    "perBagKg": null,
+    "sumCm": null
+  },
+  "fares": [
+    {
+      "id": "standard",
+      "label": "Standard",
+      "count": 0,
+      "checkedPieces": 0
+    }
+  ],
+  "note": "기본 운임은 좌석 아래 작은 가방 1개만 포함해요. 큰 기내 가방과 위탁은 구매 내역을 확인하세요."
+}

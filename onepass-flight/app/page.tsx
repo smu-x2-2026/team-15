@@ -430,6 +430,7 @@ export default function Page() {
       </section>
       <details className="mt-5 rounded-xl border border-[#dbe7ee] bg-white px-5 py-3 text-sm leading-7 text-[#36566b]">
         <summary className="cursor-pointer font-bold">수하물 비교 지원 항공사와 노선 확인하기</summary>
+        <p>이지젯 프라하–게트윅 · 라이언에어 스탠스테드–포르투 및 프라하–스탠스테드 · TAP과 LOT 일부 노선 일반석</p>
         <p>대한항공·제주항공·이스타항공·에어로케이 국내·국제선 · 에어프레미아 국제선 · 에어프랑스 파리 샤를드골–리스본 일반석</p>
         <p><a className="underline" href={ljSource} target="_blank" rel="noreferrer">진에어</a> 국내선 및 일부 국제선 일반석(참고값) · <a className="underline" href={twSource} target="_blank" rel="noreferrer">트리니티항공(구 티웨이)</a> 국내선 및 주요 국제선 TW</p>
       </details>

@@ -3,6 +3,8 @@ import type { Airport } from "./flight";
 const timeZones: Record<string, string> = {
   PRG: "Europe/Prague",
   LHR: "Europe/London",
+  LGW: "Europe/London",
+  STN: "Europe/London",
   MAD: "Europe/Madrid",
   BCN: "Europe/Madrid",
   OPO: "Europe/Lisbon",

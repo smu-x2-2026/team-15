@@ -29,19 +29,21 @@ export function assess(segment:Segment, bags:Bag[], cabin:boolean) {
   const notes:string[] = [];
   const total = sum(list.map(b => +b.kg));
   const max = cabin ? rule.kg : rule.total;
-  if (max > 0 && total > max) notes.push(`합계 ${total} kg · ${round(total-max)} kg 초과`);
+  if (max > 0 && total > max && !(cabin && rule.separateWeights)) notes.push(`합계 ${total} kg · ${round(total-max)} kg 초과`);
   let personalNote = '';
   if (cabin) {
     const small = rule.personalCm ?? common.personalItemCm;
     const personal = rule.personalItem && list.find(({sides}) => sides.every((side,i) => side<=small[i]));
     const main = list.filter(b => b !== personal);
-    if (!rule.count && main.length) notes.push(`개인 소지품 1개만 포함 · ${personalItemSize} 이내`);
+    if (personal && rule.personalKg && +personal.kg>rule.personalKg) notes.push(`개인 소지품 ${rule.personalKg} kg 초과`);
+    if (!rule.count && main.length) notes.push(`개인 소지품 1개만 포함 · ${rule.personalCm ? small.join(" × ")+" cm" : personalItemSize} 이내`);
     if (rule.count && main.length > rule.count) notes.push(`기내 가방 ${main.length-rule.count}개 초과` + (rule.personalItem ? " · 작은 소지품 1개만 별도 허용" : ""));
     if (rule.count) for (const b of main) {
+      if (rule.separateWeights && +b.kg>rule.kg) notes.push(`가방 ${b.n} 무게 ${rule.kg} kg 초과`);
       if (rule.eachCabin && +b.kg>rule.eachCabin && rule.count>1) notes.push(`가방 ${b.n} 개당 ${rule.eachCabin} kg 초과`);
       const [x,y,z] = b.sides;
       if (isKoreanAirFlight(f) && sum(b.sides)<=koreanAir.carryOn.sumCm) continue;
-      if (x>common.cabinHeightCm || y>rule.width || z>rule.depth) notes.push(`가방 ${b.n} 크기 초과 · ${cabinSize(rule)} 기준`);
+      if (x>(rule.height??common.cabinHeightCm) || y>rule.width || z>rule.depth) notes.push(`가방 ${b.n} 크기 초과 · ${cabinSize(rule)} 기준`);
     }
     if (personal && !notes.length) personalNote = `가방 ${personal.n}은 개인 소지품으로 계산`;
   } else {

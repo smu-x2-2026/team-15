@@ -15,6 +15,15 @@ export function checkInRule(flight: Flight): CheckInRule | null {
   const route = flight.departure.code+"-"+flight.arrival.code;
   const number = flight.number.replace(/\s/g,"").toUpperCase();
   const note = "마감 시각과 탑승권 발급 조건은 항공사 예약 내역에서 확인하세요.";
+  if (/^(U2|EZY|EJU|EZS)\d/.test(number) && route==="PRG-LGW") return {
+    opens:30*24*60, closesOnline:120, closesCounter:null, note,
+    links:[{href:"https://www.easyjet.com/en/help/booking-and-check-in/check-in",label:"이지젯 체크인 안내"}],
+  };
+  if (/^(FR|RYR)\d/.test(number) && route==="STN-OPO") return {
+    opens:null, closesOnline:120, closesCounter:null,
+    note:"좌석을 미리 지정했다면 출발 60일 전부터, 무작위 배정은 72시간 전부터 체크인할 수 있어요.",
+    links:[{href:"https://help.ryanair.com/hc/en-us/articles/12888949622417-When-can-I-check-in",label:"라이언에어 체크인 안내"}],
+  };
   if (/^(BA|BAW)\d/.test(number) && route==="PRG-LHR") return {
     opens:1440, closesOnline:null, closesCounter:null, note,
     links:[{href:"https://www.britishairways.com/content/en/us/information/checking-in-and-boarding/checking-in.html",label:"영국항공 체크인 안내"}],

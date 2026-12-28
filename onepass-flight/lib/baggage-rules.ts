@@ -23,6 +23,7 @@ export type Segment = { id: string; flight: Flight; fare: string; rule?: Limits 
 export type Limits = {
   count: number; kg: number; personalItem: boolean; width: number; depth: number;
   pieces: number; total: number; perBag: number; brazil?: boolean; holdSize?: number|null; eachCabin?: number; unverifiedPersonal?: boolean; provisional?:boolean; personalCm?: number[];
+  height?:number; personalKg?:number; separateWeights?:boolean;
 };
 
 export function options(f: Flight) {
@@ -71,10 +72,15 @@ export function summarize(rules: Limits[]) {
   const pieces = min("pieces"), total = min("total"), perBag = min("perBag");
   const noBag = !pieces || !total;
   const personal = rules.every(r => r.personalItem);
+  const height = Math.min(...rules.map(r=>r.height ?? common.cabinHeightCm));
   const personalSize = common.personalItemCm.map((cm,i) => Math.min(...rules.map(r => (r.personalCm ?? common.personalItemCm)[i] ?? cm))).join(" × ") + " cm";
-  const cabin = count ? `기내 가방 ${count}개 · 합계 ${kg} kg 이내` : "개인 소지품 1개만" + (kg < Infinity ? ` · ${kg} kg 이내` : "");
-  const size = count ? `가방당 ${common.cabinHeightCm} × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
-  const extra = rules.some(r => r.unverifiedPersonal) ? "개인 소지품 별도 허용 여부는 항공권 확인" : !count || personal ? `개인 소지품${count ? " 1개" : ""} · ${personalSize} 이내` : "개인 소지품도 가방 개수에 포함해 준비하세요.";
+  const personalKg = Math.min(...rules.map(r=>r.personalKg ?? (r.separateWeights ? Infinity : r.kg)));
+  const separate = rules.some(r=>r.separateWeights);
+  const cabin = count ? `기내 가방 ${count}개 · ${separate ? "가방" : "합계"} ${kg} kg 이내` :
+    "개인 소지품 1개만" + (personalKg < Infinity ? ` · ${personalKg} kg 이내` : " · 무게 확인 필요");
+  const size = count ? `가방당 ${height} × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
+  const personalWeight = count && separate && Number.isFinite(personalKg) ? ` · ${personalKg} kg 이내` : "";
+  const extra = rules.some(r => r.unverifiedPersonal) ? "개인 소지품 별도 허용 여부는 항공권 확인" : !count || personal ? `개인 소지품${count ? " 1개" : ""} · ${personalSize} 이내${personalWeight}` : "개인 소지품도 가방 개수에 포함해 준비하세요.";
   const checked = noBag ? "무료 위탁 미포함" : [
     pieces < Infinity && `${pieces}개 · 개당 ${Math.min(perBag,total)} kg 이내`,
     total < Infinity && `총 ${total} kg 이내`,
@@ -91,9 +97,10 @@ export function summarize(rules: Limits[]) {
     else if (count) {
       if (r.count === count && rules.some(o => o.count > count)) notes.push(`기내 가방 ${count}개 제한`);
       if (r.kg === kg && rules.some(o => o.kg > kg)) notes.push(`기내 합계 ${kg} kg 제한`);
-      if (rules.some(o => o.width > r.width || o.depth > r.depth)) notes.push(`기내 ${common.cabinHeightCm} × ${r.width} × ${r.depth} cm 이내`);
+      if (rules.some(o => o.width > r.width || o.depth > r.depth || (o.height??common.cabinHeightCm) > (r.height??common.cabinHeightCm))) notes.push(`기내 ${r.height??common.cabinHeightCm} × ${r.width} × ${r.depth} cm 이내`);
       if (!r.unverifiedPersonal && !r.personalItem && rules.some(o => o.personalItem)) notes.push("개인 소지품 별도 허용 없음");
     }
+    if (separate && r.personalKg===personalKg && rules.length>1) notes.push(`개인 소지품 ${personalKg} kg 제한`);
     if (r.provisional) notes.push("참고 기준 · 발권 내역 확인 필요");
     if (r.holdSize === null && !noBag) notes.push("위탁 크기는 항공사 확인 필요");
     if (r.brazil) notes.push("2025년 6월 30일 이후 발권 기준 · 이전 발권은 상세 규정 확인");
