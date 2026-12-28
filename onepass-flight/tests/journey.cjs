@@ -20,6 +20,13 @@ Object.defineProperty(globalThis,"localStorage",{value:{
   getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)
 }});
 const legs=examples[0].legs.map(l=>({...l,id:flightId(l.flight)}));
+const {JourneySummary}=require("../app/journey-summary");
+const weightNotice="라이언에어 개인 소지품 무게는 별도 확인이 필요해요.";
+const comparison=render(JourneySummary,{segments:legs});
+assert.ok(comparison.includes(weightNotice));
+assert.ok(comparison.indexOf(weightNotice)<comparison.indexOf("무료 위탁 수하물"));
+const jejuLegs=examples[1].legs.map(l=>({...l,id:flightId(l.flight)}));
+assert.ok(!render(JourneySummary,{segments:jejuLegs}).includes(weightNotice));
 const f=legs[0].flight;
 assert.deepEqual(legs.map(({flight:g})=>g.departure.code+"-"+g.arrival.code),
   ["ICN-CDG","PRG-LGW","STN-OPO","LIS-BCN","BCN-WAW","WAW-ICN"]);
