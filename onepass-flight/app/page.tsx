@@ -13,6 +13,7 @@ import { twSource, ljSource } from "../lib/extra-airlines";
 import { Library, TripControls } from "./trip-controls";
 import { prefix, openToken, savedTrips, flightId, snapshot, remember, storageKey, localPrefix, editPrefix, StaleTrip, type LocalTrip, type SavedTrip } from "./trip-data";
 import { BookingLinks } from "./booking-links";
+import { dayLabel, focusRow, tripDays, type DayState } from "../lib/trip-day";
 import { FlightSearch, blank, type Row } from "./flight-search";
 import { JourneySummary } from "./journey-summary";
 import { useBaggage } from "./use-baggage";
@@ -110,18 +111,23 @@ function Stop({airport,fromDay}:{airport:Airport;fromDay?:string}) {
   </span>;
 }
 
-function Schedule({segments,demo,remove,nextFlight,saveJourney,editing,busy,editFlight}:{editing:boolean;busy:boolean;editFlight:(s:Segment)=>void;saveJourney?:()=>void;nextFlight?:Flight;segments:Segment[];demo:boolean;remove:(id:string)=>void}) {
+function Schedule({now,days,segments,demo,remove,nextFlight,saveJourney,editing,busy,editFlight}:{now:number;days:DayState[];editing:boolean;busy:boolean;editFlight:(s:Segment)=>void;saveJourney?:()=>void;nextFlight?:Flight;segments:Segment[];demo:boolean;remove:(id:string)=>void}) {
   const [expanded, setExpanded] = useState("");
+  const focus = focusRow(days);
   return <ol className="divide-y divide-[#dbe7ee]" aria-label="전체 항공 일정">
     {segments.map(({id,flight:f},i)=>{
       const prev=segments[i-1]?.flight.arrival;
       const open=expanded===id;
       const status=disruption(f)||(!demo && f.status && statusLabels[f.status]);
-      return <li key={id}>
+      const day=days[i];
+      const marked=i===focus;
+      const full=open||editing||marked||!!disruption(f);
+      return <li key={id} data-travel-focus={marked||undefined}>
         {prev && prev.code!==f.departure.code &&
           <p className="rounded-lg bg-[#fff4e9] px-3 py-1.5 text-sm text-[#884318]">
             이전 도착 공항({prev.code})과 다음 출발 공항({f.departure.code})이 달라요.
           </p>}
+        <div className={marked?"my-2 rounded-2xl border-2 border-[#dd742f] bg-[#fff6eb] p-1":day==="past"?"[&_button_*]:text-[#507082]!":undefined}>
         <button aria-expanded={open} type="button" onClick={()=>setExpanded(open?"":id)}
           aria-current={f===nextFlight?"step":undefined} className="grid w-full items-center aria-current:bg-[#fff6eb] gap-x-3 gap-y-2 rounded-xl px-1 py-3 text-left hover:bg-[#f3f8fa] aria-expanded:bg-[#eef5f8] sm:px-3 md:grid-cols-[124px_1fr_2fr_125px]">
           <span className="flex items-center gap-2 text-sm font-bold tabular-nums">
@@ -139,12 +145,16 @@ function Schedule({segments,demo,remove,nextFlight,saveJourney,editing,busy,edit
             <Stop airport={cancelled(f)?{...f.arrival,revisedLocal:null,revisedUtc:null}:f.arrival} fromDay={f.departureDate}/>
           </span>
           <span className="flex items-center justify-between gap-1 text-sm md:grid md:justify-items-end md:justify-end">
-            <span className="text-[#884318]">{f===nextFlight?"다음 항공편":""}{status && (f!==nextFlight || status!=="운항 예정") && (f===nextFlight?" · ":"")+status}</span>
-            <span className="font-bold text-[#174f6e]">{open?"상세 접기 ⌃":"시간·지도 ⌄"}</span>
+            <span className="flex flex-wrap items-center gap-1 text-[#884318] md:justify-end">
+              {day && <span className={"whitespace-nowrap rounded-full px-2.5 py-0.5 font-bold "+(marked?"bg-[#a74114] text-white":"bg-[#e8f2f7]")}>{dayLabel(day,marked,f,now)}</span>}
+              {f===nextFlight && day!=="next" && <span className="whitespace-nowrap">다음 항공편</span>}
+              {status && (f!==nextFlight || status!=="운항 예정") && <span className="whitespace-nowrap">{f===nextFlight && "· "}{status}</span>}
+            </span>
+            <span className="shrink-0 whitespace-nowrap font-bold text-[#174f6e]">{open?"상세 접기 ⌃":"상세 보기 ⌄"}</span>
           </span>
         </button>
-        <OfficialStatus flight={f} demo={demo}/>
-        <BookingLinks flight={f} demo={demo} saveJourney={saveJourney}/>
+        <OfficialStatus flight={f} demo={demo} brief={!full}/>
+        <div className={full?undefined:"px-1 pb-2 sm:px-3"}><BookingLinks flight={f} demo={demo} compact={!full} saveJourney={saveJourney}/></div>
         {(editing||open) && <div className="mb-2 flex flex-wrap items-center gap-3 border-t border-dashed border-[#dbe7ee] px-2 pt-1 text-sm font-bold">
           <button disabled={busy} className="rounded-lg bg-[#edf6fa] px-3 py-2 text-[#174f6e] disabled:opacity-50" onClick={()=>editFlight(segments[i])}>{f.number} 수정</button>
           {segments.length>1 && <button disabled={busy} className="px-2 py-2 text-[#884318] disabled:opacity-50" onClick={()=>remove(id)}>{f.number} 구간 빼기</button>}
@@ -161,6 +171,7 @@ function Schedule({segments,demo,remove,nextFlight,saveJourney,editing,busy,edit
             </div>
           </div>
         </div>}
+        </div>
       </li>;
     })}
   </ol>;
@@ -189,6 +200,7 @@ export default function Page() {
   const sample=demo?nextDeparture([{legs:segments,demo}],now).next?.flight:undefined;
   const visible=scenario && sample ? segments.map(l=>l.flight===sample?{...l,flight:simulateUpdate(sample,scenario)}:l):segments;
   const current=nextDeparture([{legs:visible,demo}],now);
+  const days=tripDays(visible.map(s=>s.flight),now,current.next?.flight);
   const personal=saved.filter(t=>!t.demo);
   const home=nextDeparture(personal.length?personal:saved,clock);
   const homeTrip=personal.length ? home.next?.journey??personal.find(t=>t.legs.some(l=>refreshable(l.flight,clock))) : undefined;
@@ -203,6 +215,12 @@ export default function Page() {
   const blocked=!!replacing || (adding&&!drafts.some(r=>r.retry));
 
   useEffect(() => {
+    const row=simulated && document.querySelector<HTMLElement>("[data-travel-focus]");
+    if (row) {
+      row.scrollIntoView({block:"center"});
+      row.querySelector("button")?.focus({preventScroll:true});
+      return;
+    }
     window.scrollTo(0,0);
     if (hasFlights) heading.current?.focus({preventScroll:true});
   },[hasFlights,simulated]);
@@ -432,7 +450,7 @@ export default function Page() {
         <p className="break-all"><b>{tripLabel}</b> · {itineraryDates(segments)}</p>
         <div className="flex flex-wrap gap-4 font-bold">
           {!editing && <button className="rounded-lg border border-[#a7c1d1] bg-white px-3 py-2" onClick={beginEdit}>여행 수정</button>}
-          {Number.isFinite(travelTime) && <button className="rounded-lg border border-[#a7c1d1] bg-white px-3 py-2" aria-pressed={simulated} onClick={()=>{setScenario("");setSimulate(!simulated)}}>{simulated?"현재 시각으로 돌아가기":"여행 중 체험하기"}</button>}
+          {Number.isFinite(travelTime) && <button className="rounded-lg border border-[#a7c1d1] bg-white px-3 py-2" aria-pressed={simulated} onClick={()=>{setScenario("");if(!simulated)setView("내 일정");setSimulate(!simulated)}}>{simulated?"현재 시각으로 돌아가기":"여행 중 체험하기"}</button>}
           <button className="underline underline-offset-4" onClick={reset}>{demo?"예시 종료":"여행 홈으로"}</button>
         </div>
       </div>
@@ -464,7 +482,7 @@ export default function Page() {
             {replacing && <p className="px-4 pt-4 text-sm font-bold">항공편 수정 · 적용 전에는 기존 구간이 유지돼요. 편명, 날짜, 공항을 바꾸면 예약 링크를 다시 등록하세요.</p>}
             <FlightSearch replacing={!!replacing} manualOnly={demo} onFound={addFlight} existing={segments.filter(s=>s.id!==replacing)} rows={drafts} setRows={setDrafts} placeholder="예: AF1124" onCancel={cancelAdding} />
           </div>}
-          <Schedule editing={editing} busy={adding} editFlight={editFlight} saveJourney={local||blocked?undefined:save} nextFlight={current.next?.flight} segments={visible} demo={demo} remove={removeSegment}/>
+          <Schedule now={now} days={days} editing={editing} busy={adding} editFlight={editFlight} saveJourney={local||blocked?undefined:save} nextFlight={current.next?.flight} segments={visible} demo={demo} remove={removeSegment}/>
           {!demo && <p className="mt-2 text-sm text-[#507082]">{segments.some(s=>s.flight.status==="Manual") && "직접 입력한 항공편은 운항 정보가 확인되지 않았어요. "}{segments.some(s=>s.flight.status!=="Manual") && <>실제 운항 정보 반영이 늦어질 수 있어요. 출발 전 항공사에서 다시 확인하세요. · <a className="underline" href="https://aerodatabox.com/">AeroDataBox</a></>}</p>}
         </div>
         <div hidden={view!=="수하물 비교"}>
