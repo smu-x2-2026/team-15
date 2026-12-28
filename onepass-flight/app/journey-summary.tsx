@@ -1,6 +1,6 @@
-import { policy } from "../lib/extra-airlines";
+import { carrier, policy } from "../lib/extra-airlines";
 import { isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
-import { cabinTotalLabel, koreanCabinSize } from "../lib/airline-rules";
+import { cabinTotalLabel, koreanCabinSize, trinityCabinSize } from "../lib/airline-rules";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { checkedNote } from "../lib/baggage-source";
 import { BaggageCard } from "./baggage-card";
@@ -18,12 +18,14 @@ export function JourneySummary({segments,onSeat}: {
       : f.codeshare ? "공동운항 · 예약 확인서에서 실제 적용 규정을 확인하세요."
       : !choices.length ? "아직 지원하지 않는 구간이에요. 항공권에서 허용량을 확인하세요."
       : s.fare && !rule ? "공항 정보가 부족해 위탁 기준을 확인할 수 없어요." : "";
-    return { ...s, rule, choices, issue, info:policy(f), label:`${i+1}구간 · ${f.departure.code} → ${f.arrival.code} · ${f.number}` };
+    return { ...s, rule, choices, issue, info:policy(f), trinity:carrier(f) === "TW",
+      label:`${i+1}구간 · ${f.departure.code} → ${f.arrival.code} · ${f.number}` };
   });
   const rules = rows.flatMap(row => row.rule ? [row.rule] : []);
   const summary = rules.length === rows.length ? summarize(rules) : null;
   const koreanOnly = rows.every(row => isKoreanAirFlight(row.flight));
-  const combinedTotal = rows.some(row => isJejuAirDomestic(row.flight) || isKoreanAirFlight(row.flight)) &&
+  const trinityOnly = rows.every(row => row.trinity);
+  const combinedTotal = rows.some(row => row.trinity || isJejuAirDomestic(row.flight) || isKoreanAirFlight(row.flight)) &&
     rules.every(r => r.count && r.personalItem && !r.separateWeights && !r.unverifiedPersonal);
   const weightChecks = new Set(rows.flatMap(({rule, info}) =>
     rule?.separateWeights && rule.personalKg == null && info ? [info.name] : []
@@ -50,9 +52,10 @@ export function JourneySummary({segments,onSeat}: {
         <div className="rounded-2xl bg-[#eaf4fa] p-4 text-[#163f58]">
           <dt className="text-sm font-bold">기내 수하물</dt>
           <dd className="my-1 text-xl font-extrabold">{combinedTotal
-            ? cabinTotalLabel(Math.min(...rules.map(r => r.count)), Math.min(...rules.map(r => r.kg)))
+            ? cabinTotalLabel(Math.min(...rules.map(r => r.count)), Math.min(...rules.map(r => r.kg)), trinityOnly)
             : summary.cabin}</dd>
-          <dd className="text-sm">{koreanOnly ? `가방당 ${koreanCabinSize}` : summary.size}</dd>
+          <dd className="text-sm">{trinityOnly ? `가방당 ${trinityCabinSize}`
+            : koreanOnly ? `가방당 ${koreanCabinSize}` : summary.size}</dd>
           <dd className="text-sm">{summary.extra}</dd>
           {segments.length > 1 && weightChecks.size > 0 && (
             <dd className="mt-2 text-sm font-bold text-[#934218]">
@@ -77,12 +80,12 @@ export function JourneySummary({segments,onSeat}: {
     <div className="divide-y divide-[#dbe7ee] border-y border-[#dbe7ee]">
       {rows.map(row=>{
         const r=row.rule, info=row.info, single=r && summarize([r]);
-        const combined = isJejuAirDomestic(row.flight) || (isKoreanAirFlight(row.flight) && r?.personalItem);
+        const combined = isJejuAirDomestic(row.flight) || ((row.trinity || isKoreanAirFlight(row.flight)) && r?.personalItem);
         return <details key={row.id} className="group">
           <summary className="grid cursor-pointer grid-cols-2 items-center gap-2 py-3 hover:bg-[#f5f9fb] sm:grid-cols-[1.35fr_1fr_1fr_auto]">
             <span className="col-span-2 grid text-sm sm:col-span-1"><b>{row.label}</b>{info?.name ?? row.flight.airline}</span>
             <span className="grid text-sm text-[#17445e]">{combined ? "기내 수하물" : "기내"}<b>{!r ? "확인 필요"
-              : combined ? cabinTotalLabel(r.count, r.kg)
+              : combined ? cabinTotalLabel(r.count, r.kg, row.trinity)
               : r.count ? `${r.count}개 · ${r.separateWeights?"":"합계 "}${r.kg} kg` : "개인 소지품만"}</b></span>
             <span className="grid text-sm text-[#884318]">무료 위탁<b>{single?.noBag ? "미포함" : single?.checked ?? "확인 필요"}</b></span>
             <span className="text-sm font-bold text-[#356785] group-open:hidden">상세 규정 ＋</span>
@@ -92,7 +95,10 @@ export function JourneySummary({segments,onSeat}: {
           <div className="mb-4 rounded-xl bg-[#f3f8fa] p-4 leading-7">
             <strong>{info.region} · {row.choices.find(c=>c.id===row.fare)?.label ?? "좌석 정보가 없어요"}</strong>
             {single && r && <>
-              <p>기내 · {single.cabin} · {single.size}</p>
+              {row.trinity ? <>
+                <p>{combined ? cabinTotalLabel(r.count, r.kg, true) : single.cabin}</p>
+                <p>가방당 {trinityCabinSize}</p>
+              </> : <p>기내 · {single.cabin} · {single.size}</p>}
               <p>{single.extra}</p>
               <p>무료 위탁 · {single.checked}{!single.noBag && " · "+single.checkedSize}</p>
             </>}

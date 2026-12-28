@@ -19,8 +19,11 @@ export {easyJet,ryanair,tap,lot};
 export { common, jejuAir, airFrance, koreanAir, jinAir, asiana, trinity, eastar, aeroK, airPremia, unconfirmed };
 export const won = (price: number) => price.toLocaleString("en-US") + "원";
 export const personalItemSize = common.personalItemCm.join(" × ") + " cm";
-export const cabinTotalLabel = (count: number, kg: number) =>
-  `기내 가방 ${count}개 + 개인 소지품 1개 · 합계 ${kg}kg 이내`;
+export const cabinTotalLabel = (count: number, kg: number, dutyFree = false) =>
+  `기내 가방 ${count}개 + 개인 소지품 1개${dutyFree ? "(면세품 포함)" : ""} · 합계 ${kg}kg 이내`;
+export const trinityCabinSize = `세 변 합 ${trinity.carryOn.sumCm}cm 이내 · 각 변 ${[
+  common.cabinHeightCm, trinity.carryOn.width, trinity.carryOn.depth,
+].join("×")}cm 이내 · 손잡이와 바퀴 포함`;
 export const koreanCabinSize = `세 변 합 ${koreanAir.carryOn.sumCm}cm 이내 또는 ${[
   common.cabinHeightCm, koreanAir.carryOn.width, koreanAir.carryOn.depth,
 ].join("×")}cm 이내 · 손잡이와 바퀴 포함`;

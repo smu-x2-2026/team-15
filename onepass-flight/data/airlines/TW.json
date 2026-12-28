@@ -12,6 +12,7 @@
     { "id": "business", "label": "비즈니스" }
   ],
   "carryOn": {
+    "sumCm": 115,
     "width": 40,
     "depth": 20,
     "perBagKg": 10,

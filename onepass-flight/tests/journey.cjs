@@ -26,6 +26,15 @@ const comparison=render(JourneySummary,{segments:legs});
 assert.ok(comparison.includes(weightNotice));
 assert.ok(comparison.indexOf(weightNotice)<comparison.indexOf("무료 위탁 수하물"));
 const jejuLegs=examples[1].legs.map(l=>({...l,id:flightId(l.flight)}));
+const twFlight={...jejuLegs[0].flight,number:"TW703",airline:"T'Way Air"};
+const twSummary=fare=>render(JourneySummary,{segments:[{id:flightId(twFlight),flight:twFlight,fare}]});
+const smart=twSummary("smart");
+const twCabin="기내 가방 1개 + 개인 소지품 1개(면세품 포함) · 합계 10kg 이내";
+const twSize="세 변 합 115cm 이내 · 각 변 55×40×20cm 이내";
+assert.ok(smart.includes(`>${twCabin}</dd>`) && smart.includes(`>${twCabin}</p>`));
+assert.equal(smart.split(twSize).length,3);
+assert.ok(smart.includes("총 15 kg 이내") && smart.includes("세 변 합 203 cm 이내"));
+assert.ok(!twSummary("business").includes("면세품 포함"));
 assert.ok(!render(JourneySummary,{segments:jejuLegs}).includes(weightNotice));
 const f=legs[0].flight;
 assert.deepEqual(legs.map(({flight:g})=>g.departure.code+"-"+g.arrival.code),
