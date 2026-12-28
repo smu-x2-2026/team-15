@@ -1,8 +1,7 @@
 import type { Airport, Flight } from "../lib/flight";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { isKoreanAirport, localTimeBeforeDeparture, minutesBeforeDeparture } from "../lib/check-in-time";
-import { isJejuAirDomestic } from "./jeju-air-baggage";
-import { isAirFranceLisbon } from "./air-france-baggage";
+import { isAirFranceLisbon, isJejuAirDomestic } from "../lib/baggage-rules";
 
 const koreanOnline = "https://www.koreanair.com/contents/plan-your-travel/check-in/self-check-in/online-check-in";
 const koreanCounter = "https://www.koreanair.com/contents/plan-your-travel/check-in/counter-check-in/airport-counter";

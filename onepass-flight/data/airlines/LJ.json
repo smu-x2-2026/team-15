@@ -3,6 +3,7 @@
   "name": "진에어",
   "scope": "국내선과 일부 국제선. 국제선은 과거 약관 참고값",
   "verifiedAt": null,
+  "aiCheckedAt": null,
   "sources": {
     "domestic": "https://files.jinair.com/documents/국내여객운송약관.pdf#page=13",
     "international": "https://files.jinair.com/documents/국제여객운송약관_ENG.pdf#page=30"

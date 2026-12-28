@@ -1,4 +1,5 @@
 import type { Airport, Flight, FlightResponse } from "./flight";
+import { lookupFlight } from "./flight-lookup";
 import { departureInstant, localTimeBeforeDeparture } from "./check-in-time";
 
 export const cancelled=(f:Flight)=>/^cancelled$|^canceled$/i.test(f.status??"");
@@ -51,8 +52,7 @@ function mergeAirport(old:Airport,updated:Airport):Airport {
 
 // Never substitute a different route, date or codeshare for a saved ticket.
 export async function requestUpdate(f:Flight,signal:AbortSignal):Promise<Flight> {
-  const query=new URLSearchParams({number:f.number,date:f.departureDate});
-  const response=await fetch("/api/flight?"+query,{signal,cache:"no-store"});
+  const response=await lookupFlight(f.number,f.departureDate,signal);
   const data:FlightResponse=await response.json();
   if ("error" in data) throw new Error(data.error);
   const n=data.flight;

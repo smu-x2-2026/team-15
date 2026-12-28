@@ -4,7 +4,8 @@ import { airportList, hasZone, manualFlight, suggestedAirline, type Details } fr
 import { flightId, type Leg } from "./trip-data";
 import { fareChoices, type Ticket } from "../lib/ticket-parser";
 import { importTickets } from "../lib/pdf-tickets";
-import { options, seatFor } from "./journey-summary";
+import { options, seatFor } from "../lib/baggage-rules";
+import { lookupFlight } from "../lib/flight-lookup";
 
 export type Row = Ticket & { key:number; imported?:boolean; error?:string; retry?:boolean; manual?:boolean; details?:Details; found?:Flight };
 function seatChoices(row:Row) {
@@ -150,8 +151,7 @@ export function FlightSearch({onFound,placeholder,onCancel,existing,rows,setRows
           }
           attempted.add(key);
           try {
-            const query=new URLSearchParams({number,date:row.date});
-            const response=await fetch("/api/flight?"+query,{signal:controller.signal});
+            const response=await lookupFlight(number,row.date,controller.signal);
             result=await response.json();
             if (!response.ok && !("error" in result)) throw new Error();
           } catch {
@@ -191,7 +191,7 @@ export function FlightSearch({onFound,placeholder,onCancel,existing,rows,setRows
       </label>
       <div className="text-sm leading-5 text-[#476476]">
         <p>여러 파일 선택 가능 · 텍스트 PDF만 지원</p>
-        <p>이 기기에서 읽고, 조회 시 편명과 출발일만 전송해요.</p>
+        <p>이 기기에서 읽고, 편명·출발일·노선·좌석만 전송해요.</p>
       </div>
     </div>}
     <p role="status" className="rounded-xl bg-[#eef6fa] p-3 text-sm leading-6 text-[#244c63] empty:hidden">{report}</p>

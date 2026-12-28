@@ -1,0 +1,14 @@
+[
+  {
+    "code": "BX",
+    "name": "에어부산",
+    "source": "https://www.airbusan.com/content/common/service/baggage/free",
+    "reason": "공식 페이지를 열어 확인하지 못했어요."
+  },
+  {
+    "code": "RS",
+    "name": "에어서울",
+    "source": "https://flyairseoul.com/CW/ko/destinations.do",
+    "reason": "공식 페이지를 열어 확인하지 못했어요."
+  }
+]

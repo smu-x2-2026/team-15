@@ -1,5 +1,5 @@
 import type { Airport, Flight } from "../lib/flight";
-import { limits, options, summarize } from "./journey-summary";
+import { limits, options, summarize } from "../lib/baggage-rules";
 
 export type Leg = { id: string; flight: Flight; fare: string };
 export type SavedTrip = {

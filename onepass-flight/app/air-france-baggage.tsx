@@ -1,14 +1,7 @@
 "use client";
 
-import type { Flight } from "../lib/flight";
+import { airFranceFares } from "../lib/baggage-rules";
 import { airFrance, cabinSize, common, personalItemSize } from "../lib/airline-rules";
-
-export const airFranceFares = airFrance.fares;
-
-export function isAirFranceLisbon(flight: Flight) {
-  return /^Air France(?:\s|$)|^에어프랑스/i.test(flight.airline ?? "") &&
-    [flight.departure.code, flight.arrival.code].sort().join("-") === "CDG-LIS";
-}
 
 export function AirFranceBaggage({ fare }: { fare: string }) {
   const selected = airFranceFares.find(({ id }) => id === fare);

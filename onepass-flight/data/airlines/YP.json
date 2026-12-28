@@ -1,0 +1,37 @@
+{
+  "code": "YP",
+  "name": "에어프레미아",
+  "scope": "국제선",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
+  "sources": { "baggage": "https://www.airpremia.com/a/ko/support/baggage/free-baggage" },
+  "fares": [
+    { "id": "lite", "label": "이코노미 Lite" },
+    { "id": "standard", "label": "이코노미 Standard" },
+    { "id": "flex", "label": "이코노미 Flex" },
+    { "id": "wide", "label": "와이드 프리미엄" }
+  ],
+  "carryOn": {
+    "width": 40,
+    "depth": 20,
+    "personalCm": [50, 30, 20],
+    "economy": { "count": 1, "kg": 10, "personalItem": true },
+    "wide": { "count": 2, "kg": 10, "personalItem": true }
+  },
+  "checked": {
+    "sumCm": 158,
+    "americas": {
+      "lite": { "pieces": 1, "perBagKg": 23 },
+      "standard": { "pieces": 2, "perBagKg": 23 },
+      "flex": { "pieces": 2, "perBagKg": 23 },
+      "wide": { "pieces": 2, "perBagKg": 32 }
+    },
+    "other": {
+      "lite": { "pieces": 1, "perBagKg": 15 },
+      "standard": { "pieces": 1, "perBagKg": 23 },
+      "flex": { "pieces": 1, "perBagKg": 23 },
+      "wide": { "pieces": 1, "perBagKg": 32 }
+    }
+  },
+  "note": "공식 페이지는 '미주로 가는 경우'로 적혀 있어요. 미주에서 돌아오는 편은 예약 내역을 확인하세요. 와이드 프리미엄의 기내 무게는 합계 10 kg으로 계산했어요."
+}
