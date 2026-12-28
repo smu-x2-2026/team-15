@@ -19,7 +19,8 @@
 
 ## 링크
 - 첫 화면(Day1, AI 앱 빌더):
-- 배포 URL: [원패스 체크 실행](https://onepass-check-team15.giftedcoyote128.chatgpt.site)
+- 배포 URL: [원패스 체크 실행](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/)
+- 항공권 없이 체험하기 → 예시 여행 체험하기 → 제주 왕복 → 수하물 비교
 - 공유 시트 조 탭:
 
 ## 앱 실행
