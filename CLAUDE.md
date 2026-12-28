@@ -16,6 +16,7 @@
 | `docs/1-plan/`, `docs/2-prd/` | 기획서와 요구사항. 무엇을 만들지의 기준 |
 | `docs/3-ux/`, `docs/4-ui/` | 화면 흐름과 디자인 기준 |
 | `docs/5-spec/` | 개발 가이드(`dev-guide.md`), 단계별 프롬프트(`prompts.md`), 설계와 할 일 |
+| `onepass-flight/` | 실행 앱(Next.js). 설치와 검사 명령은 이 폴더에서 실행한다 |
 | `data/` | 앱이 읽는 데이터(JSON, CSV)와 출처 |
 | `prototype/` | 지금까지 만든 시안. 참고용이라 지우지 않는다 |
 | `logs/run-log.md` | 실패와 고친 기록 |
