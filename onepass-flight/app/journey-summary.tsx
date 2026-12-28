@@ -20,6 +20,9 @@ export function JourneySummary({segments,onSeat}: {
   });
   const rules = rows.flatMap(row => row.rule ? [row.rule] : []);
   const summary = rules.length === rows.length ? summarize(rules) : null;
+  const weightChecks = new Set(rows.flatMap(({rule, info}) =>
+    rule?.separateWeights && rule.personalKg == null && info ? [info.name] : []
+  ));
   const warnings = rows.map((row,i) => {
     const notes = [...(summary?.reasons[i] ?? [])];
     if (row.issue) notes.push(row.issue);
@@ -44,6 +47,11 @@ export function JourneySummary({segments,onSeat}: {
           <dd className="my-1 text-xl font-extrabold">{summary.cabin}</dd>
           <dd className="text-sm">{summary.size}</dd>
           <dd className="text-sm">{summary.extra}</dd>
+          {segments.length > 1 && weightChecks.size > 0 && (
+            <dd className="mt-2 text-sm font-bold text-[#934218]">
+              {[...weightChecks].join(" · ")} 개인 소지품 무게는 별도 확인이 필요해요.
+            </dd>
+          )}
         </div>
         <div className="rounded-2xl bg-[#fff2e7] p-4 text-[#833d14]">
           <dt className="text-sm font-bold">무료 위탁 수하물</dt>
