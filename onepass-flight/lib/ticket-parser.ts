@@ -6,8 +6,11 @@ const brands: Record<string, [string,string,RegExp][]> = {
   TW:[["event","이벤트",/\bEVENT\b|이벤트/],["smart","스마트",/\bSMART\b|스마트/],["business","비즈니스",/BUSINESS|비즈니스/],["normal","일반 운임",/\b(?:NORMAL|REGULAR)\b|일반\s*운임/]],
   LJ:[["jini","지니비즈",/(?:JINI|JINNY|JIN)\s*BIZ|지니\s*비즈/],["economy","일반석",/ECONOMY|일반석|이코노미/]],
   OZ:[["economy","일반석",/ECONOMY|일반석|이코노미/]],
+  ZE:[["special","특가",/\bSPECIAL\b|특가/],["discount","할인",/\bDISCOUNT\b|할인\s*운임/],["regular","일반",/\b(?:NORMAL|REGULAR)\b|일반\s*운임/]],
+  RF:[["standard","Standard",/\bSTANDARD\b|스탠다드/],["basic-lite","Basic Lite",/BASIC\s*LITE|베이직\s*라이트/],["ultra-lite","Ultra Lite",/ULTRA\s*LITE|울트라\s*라이트/]],
+  YP:[["lite","이코노미 Lite",/\bLITE\b|라이트/],["standard","이코노미 Standard",/\bSTANDARD\b|스탠다드/],["flex","이코노미 Flex",/\bFLEX\b|플렉스/],["wide","와이드 프리미엄",/WIDE\s*PREMIUM|와이드\s*프리미엄/]],
 };
-const prefixes:Record<string,string>={KAL:"KE",AFR:"AF",JJA:"7C",AAR:"OZ",JNA:"LJ",TWB:"TW"};
+const prefixes:Record<string,string>={KAL:"KE",AFR:"AF",JJA:"7C",AAR:"OZ",JNA:"LJ",TWB:"TW",ESR:"ZE",EOK:"RF",APZ:"YP"};
 export function airlineCode(number:string) {
   const n=number.toUpperCase().replace(/\s/g,"");
   return prefixes[n.slice(0,3)]??n.slice(0,2);
@@ -49,7 +52,7 @@ export function parseTicket(raw:string):Ticket[] {
   const anchors:{i:number;number:string}[]=[];
   lines.forEach((line,i)=>{
     if (/(?:\bPNR\b|BOOKING REF|예약\s*번호|RESERVATION CODE|TICKET NUMBER|항공권 번호)/.test(line) && !/FLIGHT|항공편|편명/.test(line)) return;
-    const pattern=/(?:^|[^A-Z0-9])(?:(KAL|AFR|TWB|JNA|JJA|AAR|KE|AF|7C|LJ|TW|OZ)|(?:항공편명?|편명|FLIGHT(?: NO\.?| NUMBER)?)\s*[:#]?\s*([A-Z][A-Z0-9]|\d[A-Z]))[ -]?(\d{1,4}[A-Z]?)(?![A-Z0-9])/g;
+    const pattern=/(?:^|[^A-Z0-9])(?:(KAL|AFR|TWB|JNA|JJA|AAR|ESR|EOK|APZ|KE|AF|7C|LJ|TW|OZ|ZE|RF|YP|BX)|(?:항공편명?|편명|FLIGHT(?: NO\.?| NUMBER)?)\s*[:#]?\s*([A-Z][A-Z0-9]|\d[A-Z]))[ -]?(\d{1,4}[A-Z]?)(?![A-Z0-9])/g;
     for(const m of line.matchAll(pattern)) {
       const airline=m[1]??m[2];
       if (m[3].match(/^20\d\d$/) && /^[./-]\d/.test(line.slice(m.index!+m[0].length))) continue;

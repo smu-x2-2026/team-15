@@ -1,0 +1,23 @@
+{
+  "code": "ZE",
+  "name": "이스타항공",
+  "scope": "국내선과 국제선",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
+  "sources": {
+    "checked": "https://main.eastarjet.com/service-guide/baggage/checked",
+    "carryOn": "https://main.eastarjet.com/service-guide/baggage/carry-on"
+  },
+  "carryOn": { "count": 1, "kg": 10, "width": 40, "depth": 20 },
+  "fares": [
+    { "id": "special", "label": "특가" },
+    { "id": "discount", "label": "할인" },
+    { "id": "regular", "label": "일반" }
+  ],
+  "checked": {
+    "sumCm": 203,
+    "domestic": { "special": 15, "discount": 15, "regular": 15 },
+    "international": { "special": 0, "discount": 15, "regular": 15 }
+  },
+  "note": "핸드백 같은 소지품은 추가로 들 수 있지만 크기 기준은 공식 페이지에 없어요. 국제선 특가는 일부 행사에만 위탁이 포함되니 예약 내역을 확인하세요."
+}

@@ -1,17 +1,7 @@
 "use client";
 
-import type { Flight } from "../lib/flight";
+import { jejuAirFares } from "../lib/baggage-rules";
 import { cabinSize, common, jejuAir, personalItemSize } from "../lib/airline-rules";
-
-export const jejuAirFares = jejuAir.fares;
-
-export function isJejuAirDomestic(flight: Flight) {
-  const jejuAir = flight.airline
-    ? /^(Jeju\s*Air|제주항공)(?:\s|$)/i.test(flight.airline)
-    : /^(7C|JJA)\d/.test(flight.number);
-  return jejuAir && [flight.departure, flight.arrival].every(({ icao, code }) =>
-    icao ? icao.startsWith("RK") : code === "GMP" || code === "CJU");
-}
 
 export function JejuAirBaggage({ fare }: { fare: string }) {
   const selected = jejuAirFares.find(({ id }) => id === fare);

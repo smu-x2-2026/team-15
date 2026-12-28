@@ -14,13 +14,14 @@ const { examples } = require("../lib/examples");
 
 const dir = `${__dirname}/../data/airlines`;
 const files = fs.readdirSync(dir).sort();
-assert.deepEqual(files, ["7C.json", "AF.json", "KE.json", "LJ.json", "OZ.json", "TW.json"]);
+assert.deepEqual(files, ["7C.json", "AF.json", "KE.json", "LJ.json", "OZ.json", "RF.json", "TW.json", "YP.json", "ZE.json"]);
 for (const file of files) {
   const rule = require(`${dir}/${file}`);
   assert.equal(`${rule.code}.json`, file);
   assert.ok(rule.name && rule.scope && rule.fares.length, file);
   assert.equal(new Set(rule.fares.map(f => f.id)).size, rule.fares.length, file);
   for (const url of Object.values(rule.sources)) assert.match(url, /^https:\/\//, file);
+  assert.ok(rule.aiCheckedAt === null || /^\d{4}-\d{2}-\d{2}$/.test(rule.aiCheckedAt), file);
   // null means nobody has compared the numbers with the official page yet.
   assert.ok(rule.verifiedAt === null || /^\d{4}-\d{2}-\d{2}$/.test(rule.verifiedAt), file);
 }

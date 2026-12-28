@@ -3,6 +3,7 @@
   "name": "에어프랑스",
   "scope": "파리 샤를드골–리스본 직항 일반석",
   "verifiedAt": null,
+  "aiCheckedAt": null,
   "sources": {
     "baggage": "https://wwws.airfrance.fr/en/information/bagages/bagage-cabine-soute",
     "fees": "https://wwws.airfrance.fr/en/information/bagages/bagages-supplementaires-plus-grands-plus-lourds"

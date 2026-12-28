@@ -15,6 +15,7 @@ import { prefix, openToken, savedTrips, flightId, snapshot, remember, storageKey
 import { BookingLinks } from "./booking-links";
 import { FlightSearch, blank, type Row } from "./flight-search";
 import { JourneySummary } from "./journey-summary";
+import { useBaggage } from "./use-baggage";
 import { BagCheck } from "./bag-check";
 import { ExcessBaggage } from "./excess-baggage";
 import { CheckInPanel } from "./check-in-panel";
@@ -177,6 +178,7 @@ export default function Page() {
   const heading = useRef<HTMLHeadingElement>(null);
   const flight = segments[0]?.flight;
   const hasFlights = segments.length > 0;
+  const compared = useBaggage(segments, view==="수하물 비교");
   const clock=useTravelClock();
   const [simulate,setSimulate]=useState(false);
   const exampleFlight=segments[Math.max(1,segments.length-2)]?.flight;
@@ -410,7 +412,7 @@ export default function Page() {
       </section>
       <details className="mt-5 rounded-xl border border-[#dbe7ee] bg-white px-5 py-3 text-sm leading-7 text-[#36566b]">
         <summary className="cursor-pointer font-bold">수하물 비교 지원 항공사와 노선 확인하기</summary>
-        <p>대한항공 국내·국제선 · 제주항공 국내선 · 에어프랑스 파리 샤를드골–리스본 일반석</p>
+        <p>대한항공·제주항공·이스타항공·에어로케이 국내·국제선 · 에어프레미아 국제선 · 에어프랑스 파리 샤를드골–리스본 일반석</p>
         <p><a className="underline" href={ljSource} target="_blank" rel="noreferrer">진에어</a> 국내선 및 일부 국제선 일반석(참고값) · <a className="underline" href={twSource} target="_blank" rel="noreferrer">트리니티항공(구 티웨이)</a> 국내선 및 주요 국제선 TW</p>
       </details>
     </main> : <main className="shell py-4 sm:py-7">
@@ -466,9 +468,9 @@ export default function Page() {
           {!demo && <p className="mt-2 text-sm text-[#507082]">{segments.some(s=>s.flight.status==="Manual") && "직접 입력한 항공편은 운항 정보가 확인되지 않았어요. "}{segments.some(s=>s.flight.status!=="Manual") && <>실제 운항 정보 반영이 늦어질 수 있어요. 출발 전 항공사에서 다시 확인하세요. · <a className="underline" href="https://aerodatabox.com/">AeroDataBox</a></>}</p>}
         </div>
         <div hidden={view!=="수하물 비교"}>
-          <JourneySummary segments={segments} onSeat={adding?undefined:id=>{setView("내 일정");editFlight(segments.find(s=>s.id===id)!);}} />
+          <JourneySummary segments={compared} onSeat={adding?undefined:id=>{setView("내 일정");editFlight(segments.find(s=>s.id===id)!);}} />
           <div className="mt-4">
-            <BagCheck segments={segments} />
+            <BagCheck segments={compared} />
             <ExcessBaggage segments={segments} />
           </div>
         </div>

@@ -3,6 +3,7 @@
   "name": "아시아나항공",
   "scope": "대한항공 통합 전 출발편 일반석 참고값",
   "verifiedAt": null,
+  "aiCheckedAt": null,
   "sources": { "merger": "https://news.koreanair.com/?p=34478" },
   "mergedFrom": "2026-12-17",
   "carryOn": { "count": 1, "kg": 10, "width": 40, "depth": 20 },

@@ -1,5 +1,5 @@
 import type { Airport, Flight } from "./flight";
-import { asiana, common, jinAir, trinity } from "./airline-rules";
+import { aeroK, airPremia, asiana, common, eastar, jejuAir, jinAir, trinity } from "./airline-rules";
 
 export const twSource = trinity.sources.baggage;
 export const ljSource = jinAir.sources.domestic;
@@ -12,6 +12,10 @@ export function carrier(f:Flight) {
   if (/^(OZ|AAR)\d/.test(f.number) || /^(Asiana|아시아나)/i.test(name)) return "OZ";
   if (/^(LJ|JNA)\d/.test(f.number) || /^(Jin Air|JinAir|진에어)/i.test(name)) return "LJ";
   if (/^(TW|TWB)\d/.test(f.number) || /^(T.?way|Trinity Airways|티웨이|트리니티)/i.test(name)) return "TW";
+  if (/^(ZE|ESR)\d/.test(f.number) || /^(Eastar|이스타)/i.test(name)) return "ZE";
+  if (/^(RF|EOK)\d/.test(f.number) || /^(Aero\s?K|에어로케이)/i.test(name)) return "RF";
+  if (/^(YP|APZ)\d/.test(f.number) || /^(Air Premia|에어프레미아)/i.test(name)) return "YP";
+  if (name ? /^(Jeju\s*Air|제주항공)(?:\s|$)/i.test(name) : /^(7C|JJA)\d/.test(f.number)) return "7C";
 }
 export function policy(f:Flight) {
   const code = carrier(f);
@@ -29,6 +33,34 @@ export function policy(f:Flight) {
     || "CDG FCO BCN ZAG FRA PRG LHR".split(" ").includes(airport);
   const base = {personalItem:false,perBag:Infinity,pieces:Infinity,
     total:Infinity,holdSize:common.checkedSumCm as number|null,eachCabin:Infinity,unverifiedPersonal:false,provisional:false};
+  if (code==="7C") {
+    // Domestic flights keep their own card and fee guide.
+    if (domestic) return;
+    const {kg,sumCm,pacific:island} = jejuAir.international;
+    return {name:jejuAir.name,source:jejuAir.sources.checked,sourceLabel:"공식 위탁 규정",
+      region:pacific?"괌·사이판":"국제선",choices:other?jejuAir.fares:[],
+      note:`위탁 가방 하나는 최대 ${common.checkedMaxKg} kg이에요. 추가 구매 내역은 예약 확인서에서 확인하세요.`,
+      rule:(fare:string)=>({...base,...jejuAir.carryOn,...(pacific
+        ? {pieces:island.pieces[fare as keyof typeof kg],perBag:island.perBagKg,holdSize:island.sumCm}
+        : {total:kg[fare as keyof typeof kg],holdSize:sumCm})})};
+  }
+  if (code==="ZE" || code==="RF") {
+    const data = code==="ZE" ? eastar : aeroK;
+    const table:Record<string,number> = data.checked[domestic?"domestic":"international"];
+    return {name:data.name,source:data.sources.checked,sourceLabel:"공식 위탁 규정",
+      region:domestic?"국내선":"국제선",choices:domestic||other?data.fares:[],note:data.note,
+      rule:(fare:string)=>({...base,...data.carryOn,unverifiedPersonal:true,total:table[fare],holdSize:data.checked.sumCm})};
+  }
+  if (code==="YP") {
+    // The allowance differs by region, so an unknown airport gets no answer.
+    const known = !domestic && other && (region || america || asia);
+    const table:Record<string,{pieces:number;perBagKg:number}> = airPremia.checked[america?"americas":"other"];
+    const {width,depth,personalCm,economy,wide} = airPremia.carryOn;
+    return {name:airPremia.name,source:airPremia.sources.baggage,sourceLabel:"공식 무료 수하물 안내",
+      region:america?"미주":"미주 외 국제선",choices:known?airPremia.fares:[],note:airPremia.note,
+      rule:(fare:string)=>({...base,width,depth,personalCm,...(fare==="wide"?wide:economy),
+        pieces:table[fare].pieces,perBag:table[fare].perBagKg,holdSize:airPremia.checked.sumCm})};
+  }
   if (code==="OZ") {
     const legacy = f.departureDate < asiana.mergedFrom;
     const covered = domestic || america || asia || europe || australia || ["SIN","CGK"].includes(airport);

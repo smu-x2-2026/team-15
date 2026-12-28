@@ -1,8 +1,9 @@
 {
   "code": "7C",
   "name": "제주항공",
-  "scope": "국내선",
+  "scope": "국내선과 국제선",
   "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
   "sources": {
     "carryOn": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/cabinBaggage.do",
     "checked": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/trustBaggage.do",
@@ -15,6 +16,12 @@
     { "id": "standard", "label": "스탠다드", "checkedKg": 15 },
     { "id": "biz-lite", "label": "BIZ LITE", "checkedKg": 30 }
   ],
+  "international": {
+    "note": "kg은 괌·사이판 이외 국제선의 합계 무게. pieces는 괌·사이판의 가방 개수. sumCm이 null이면 크기 기준 미확인",
+    "kg": { "basic": 0, "standard": 15, "biz-lite": 30 },
+    "sumCm": 158,
+    "pacific": { "pieces": { "basic": 0, "standard": 1, "biz-lite": 2 }, "perBagKg": 23, "sumCm": null }
+  },
   "fees": {
     "currency": "KRW",
     "online": { "firstKg": 15, "firstPrice": 15000, "extraKg": 5, "extraPrice": 10000, "hoursBefore": 24 },

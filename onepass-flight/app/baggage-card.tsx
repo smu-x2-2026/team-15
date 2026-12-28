@@ -1,8 +1,9 @@
 "use client";
 
 import { useId } from "react";
-import { AirFranceBaggage, isAirFranceLisbon } from "./air-france-baggage";
-import { isJejuAirDomestic, JejuAirBaggage } from "./jeju-air-baggage";
+import { AirFranceBaggage } from "./air-france-baggage";
+import { JejuAirBaggage } from "./jeju-air-baggage";
+import { isAirFranceLisbon, isJejuAirDomestic } from "../lib/baggage-rules";
 import type { Flight } from "../lib/flight";
 import { cabinSize, common, koreanAir as rules, personalItemSize } from "../lib/airline-rules";
 import {

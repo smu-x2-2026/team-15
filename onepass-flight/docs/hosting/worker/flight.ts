@@ -1,6 +1,8 @@
 import type { Airport, Flight, FlightResponse } from "../lib/flight";
 
 const host = "aerodatabox.p.rapidapi.com";
+// The provider labels these flight numbers with another airline's name.
+const airlineNames: Record<string, string> = { YP: "Air Premia" };
 
 type Movement = {
   airport?: { iata?: string; icao?: string; name?: string; location?: { lat?: number; lon?: number } };
@@ -64,7 +66,7 @@ export async function GET(request: Request, apiKey?: string) {
   try {
     const response = await fetch(url, {
       headers: { "x-rapidapi-key": key, "x-rapidapi-host": host, Accept: "application/json" },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(25000),
       cache: "no-store",
       redirect: "error",
     });
@@ -73,6 +75,9 @@ export async function GET(request: Request, apiKey?: string) {
     }
     if (response.status === 429) {
       return reply({ error: "항공편 조회 한도에 도달했어요. 잠시 후 다시 시도하세요." }, 429);
+    }
+    if (response.status === 400) {
+      return reply({ error: "이 편명이나 날짜로는 조회할 수 없어요. 예약 확인서와 비교하거나 직접 입력하세요." }, 400);
     }
     if (response.status === 401 || response.status === 403) {
       return reply({ error: "항공편 API 접근이 거부됐어요. 서버의 키와 API 구독을 확인하세요." }, 503);
@@ -96,7 +101,7 @@ export async function GET(request: Request, apiKey?: string) {
       const existing = flights.get(recordKey);
       if (existing && (existing.codeshare === false || codeshare !== false)) continue;
       flights.set(recordKey, {
-        number: rawNumber ?? number, airline: row.airline?.name ?? null, status: row.status ?? null,
+        number: rawNumber ?? number, airline: airlineNames[(rawNumber ?? number).slice(0, 2)] ?? row.airline?.name ?? null, status: row.status ?? null,
         codeshare, departure, arrival, departureDate: day, checkedAt: new Date().toISOString(),
       });
     }
@@ -105,7 +110,10 @@ export async function GET(request: Request, apiKey?: string) {
     if (flights.size > 1) return reply({ error: "같은 항공편명과 출발일에 여러 구간이 조회돼 한 편을 특정할 수 없어요." }, 409);
     const [flight] = flights.values();
     return reply({ flight });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      return reply({ error: "항공편 정보 제공처의 응답이 늦어요. 다시 조회하거나 직접 입력하세요." }, 504);
+    }
     return reply({ error: "항공편 정보를 가져오지 못했어요. 잠시 후 다시 시도하세요." }, 502);
   }
 }

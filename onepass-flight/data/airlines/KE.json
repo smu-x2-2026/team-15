@@ -3,6 +3,7 @@
   "name": "대한항공",
   "scope": "국내선과 국제선",
   "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
   "sources": {
     "carryOn": "https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage?hl=de",
     "checked": "https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/free-baggage",

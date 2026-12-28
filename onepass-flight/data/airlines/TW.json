@@ -3,6 +3,7 @@
   "name": "트리니티항공(구 티웨이)",
   "scope": "국내선과 주요 국제선",
   "verifiedAt": null,
+  "aiCheckedAt": "2026-12-28",
   "sources": { "baggage": "https://www.trinityairways.com/app/serviceInfo/contents/1148" },
   "fares": [
     { "id": "event", "label": "이벤트" },

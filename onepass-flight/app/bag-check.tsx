@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { Flight } from "../lib/flight";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { cabinSize, common, koreanAir, personalItemSize } from "../lib/airline-rules";
-import { limits } from "./journey-summary";
+import { limits, type Segment } from "../lib/baggage-rules";
 
-type Segment = { id:string; flight:Flight; fare:string };
 const blank = () => ({ mode:"both", kg:"", h:"", w:"", d:"" });
 type Bag = ReturnType<typeof blank>;
 const fields = [["kg","무게","kg"],["h","높이","cm"],["w","너비","cm"],["d","깊이","cm"]] as const;
@@ -32,7 +30,8 @@ export function assess(segment:Segment, bags:Bag[], cabin:boolean) {
   if (max > 0 && total > max) notes.push(`합계 ${total} kg · ${round(total-max)} kg 초과`);
   let personalNote = '';
   if (cabin) {
-    const personal = rule.personalItem && list.find(({sides:[a,b,c]}) => a<=common.personalItemCm[0] && b<=common.personalItemCm[1] && c<=common.personalItemCm[2]);
+    const small = rule.personalCm ?? common.personalItemCm;
+    const personal = rule.personalItem && list.find(({sides}) => sides.every((side,i) => side<=small[i]));
     const main = list.filter(b => b !== personal);
     if (!rule.count && main.length) notes.push(`개인 소지품 1개만 포함 · ${personalItemSize} 이내`);
     if (rule.count && main.length > rule.count) notes.push(`기내 가방 ${main.length-rule.count}개 초과` + (rule.personalItem ? " · 작은 소지품 1개만 별도 허용" : ""));

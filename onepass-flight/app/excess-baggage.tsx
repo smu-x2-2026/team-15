@@ -2,8 +2,7 @@ import { policy } from "../lib/extra-airlines";
 import type { Flight } from "../lib/flight";
 import { airFrance, common, jejuAir, koreanAir, won } from "../lib/airline-rules";
 import { isKoreanAirFlight, koreanAirAllowance, koreanAirFares } from "../lib/korean-air-baggage";
-import { airFranceFares, isAirFranceLisbon } from "./air-france-baggage";
-import { isJejuAirDomestic, jejuAirFares } from "./jeju-air-baggage";
+import { airFranceFares, isAirFranceLisbon, isJejuAirDomestic, jejuAirFares } from "../lib/baggage-rules";
 
 const { checkedMaxKg: maxKg, checkedSumCm: sumCm } = common;
 

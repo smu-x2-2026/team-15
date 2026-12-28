@@ -13,13 +13,13 @@ for (const {legs} of examples) {
   }
 }
 const airlines:Record<string,string>={
-  KE:"대한항공", OZ:"아시아나항공", "7C":"제주항공", TW:"TW", LJ:"진에어", AF:"Air France",
+  KE:"대한항공", OZ:"아시아나항공", "7C":"제주항공", TW:"TW", LJ:"진에어", ZE:"이스타항공", RF:"에어로케이", YP:"에어프레미아", BX:"에어부산", RS:"에어서울", AF:"Air France",
   BA:"British Airways", TP:"TAP Air Portugal", LO:"LOT Polish Airlines",
 };
 export const suggestedAirline=(number:string)=>airlines[number.replace(/\s/g,"").toUpperCase().slice(0,2)]??"";
 export const airportList=Array.from(airports.values());
 
-function place(code:string):Airport {
+export function place(code:string):Airport {
   const a=airports.get(code);
   return {code,name:a?.name??code,icao:a?.icao??null,location:a?.location??null,scheduledLocal:null};
 }

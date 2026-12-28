@@ -20,6 +20,8 @@ Vercel 같은 Next.js 서버리스 호스팅에 연결하고 프로젝트 루트
 
 ## 조회 범위
 
+`GET /api/baggage`는 `data/`의 수하물 규정을 돌려줍니다. 사용법은 [data/README.md](data/README.md)에 있습니다.
+
 `GET /api/flight?number=KE901&date=YYYY-MM-DD`는 AeroDataBox 항공편 상태 API를 한 번 호출합니다. 출발 공항의 현지 날짜가 기준이며, 실제 응답에서 한 구간을 특정할 수 있을 때만 결과를 표시합니다. 대한항공 항공편은 처음 입력한 좌석으로 공식 기준에 따른 기내·무료 위탁 수하물 허용량을 표시합니다. 항공편 API는 예약 운임이나 개별 예약의 체크인 마감 정보를 제공하지 않습니다. 체크인 안내는 조회된 예정 출발 시각과 항공사의 공개 규칙으로 계산합니다. 실제 무료 위탁 허용량은 전자항공권 확인증을 확인하세요. 공동운항으로 확인된 항공편은 대한항공 기준을 자동 적용하지 않습니다.
 
 - [대한항공 휴대 수하물 기준](https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage?hl=de)
