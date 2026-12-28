@@ -39,6 +39,17 @@ export function limits({ flight, fare }: Segment): Limits | null {
   return rule.checked && { ...rule.carryOn, width:40, depth:20, ...rule.checked, brazil:rule.brazilEconomy };
 }
 
+// Match the seat chosen before lookup to this route. null means the traveler must choose again.
+export function seatFor(flight: Flight, seat: string): string | null {
+  const known = {...flight,status:null};
+  const list = options(known);
+  if (seat === "other" || !list.length) return "";
+  if (list.some(o => o.id === seat)) return seat;
+  if (seat !== "cabin" || !list.some(o => o.id === "economy")) return null;
+  const rule = (fare: string) => JSON.stringify(limits({id:"",flight:known,fare}));
+  return !list.some(o => o.id === "saver") || rule("saver") === rule("economy") ? "economy" : null;
+}
+
 export function summarize(rules: Limits[]) {
   const min = (key: keyof Limits) => Math.min(...rules.map(r => Number(r[key])));
   const count = min("count"), kg = min("kg"), width = min("width"), depth = min("depth");
@@ -78,8 +89,8 @@ export function summarize(rules: Limits[]) {
   return {cabin: cabin + (count>1 && isFinite(cap) ? ` · 개당 ${cap} kg` : ""),size,extra,checked,noBag,reasons,checkedSize};
 }
 
-export function JourneySummary({segments,changeFare}: {
-  segments: Segment[]; changeFare: (id:string, fare:string) => void;
+export function JourneySummary({segments,onSeat}: {
+  segments: Segment[]; onSeat?: (id:string) => void;
 }) {
   const rows = segments.map((s,i) => {
     const f = s.flight;
@@ -101,15 +112,13 @@ export function JourneySummary({segments,changeFare}: {
   });
   return <section aria-label="전체 여정 수하물 요약" className="mb-5 border-b border-[#dfebf1] pb-5 sm:p-2 sm:pb-6">
     <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{segments.length > 1 ? "전체 여정 공통 수하물" : "내 항공편 수하물"}</h2>
-    <p className="mt-1 text-sm text-[#476476]">1인 기준 · 선택한 운임의 기본 허용량이에요. 추가 구매와 회원 혜택은 제외했어요.</p>
+    <p className="mt-1 text-sm text-[#476476]">1인 기준 · 입력한 항공편과 좌석의 기본 허용량이에요. 추가 구매와 회원 혜택은 제외했어요.</p>
     <div className="mt-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {rows.map(row => row.choices.length > 0 && <label key={row.id} className="grid gap-1 text-sm font-bold text-[#36566b]">
-        {row.label} · {row.info?.name ?? row.flight.airline} 운임
-        <select className="w-full rounded-xl border border-[#c6d9e4] bg-white p-2.5 text-base text-[#112d42]" value={row.fare} onChange={e => changeFare(row.id,e.target.value)}>
-          <option value="">예약 확인서의 운임을 선택하세요</option>
-          {row.choices.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
-        </select>
-      </label>)}
+      {rows.map(row => row.choices.length > 0 && <div key={row.id} className="grid content-start gap-1 text-sm font-bold text-[#36566b]">
+        {row.label} · {row.info?.name ?? row.flight.airline}
+        <p className="text-base text-[#112d42]">{row.choices.find(o => o.id === row.fare)?.label ?? "좌석 정보가 없어요"}</p>
+        {!row.fare && onSeat && <button type="button" className="justify-self-start underline underline-offset-4" onClick={() => onSeat(row.id)}>좌석 입력하기</button>}
+      </div>)}
     </div>
     <div aria-live="polite">
       {rules.some(r=>r.provisional) && <p className="mb-2 font-bold text-[#934218]">과거 약관 참고값 포함 · 실제 항공권을 확인하세요.</p>}
@@ -125,13 +134,13 @@ export function JourneySummary({segments,changeFare}: {
           <dd className="my-1 text-xl font-extrabold">{summary.noBag && segments.length > 1 ? "모든 구간에 공통으로 포함된 짐은 없어요" : summary.checked}</dd>
           <dd className="text-sm">{summary.noBag ? "위탁이 포함되지 않은 구간을 아래에서 확인하세요." : summary.checkedSize}</dd>
         </div>
-      </dl> : <p className="rounded-xl bg-[#eef5f8] p-4">{rows.some(row => row.issue) ? "확인하지 못한 구간이 있어 전체 기준을 계산할 수 없어요." : "모든 구간의 운임을 선택하면 기내·위탁 허용량이 여기에 표시돼요."}</p>}
+      </dl> : <p className="rounded-xl bg-[#eef5f8] p-4">{rows.some(row => row.issue) ? "확인하지 못한 구간이 있어 전체 기준을 계산할 수 없어요." : "모든 구간의 좌석을 입력하면 기내·위탁 허용량이 여기에 표시돼요."}</p>}
       {warnings.some(Boolean) ? <div className="mt-4">
         <h3 className="font-bold text-[#993b10]">주의할 구간</h3>
         {rows.map((row,i) => warnings[i] && <p key={row.id} className="mt-2 flex flex-wrap gap-x-3 text-sm leading-6">
           <strong>{row.label}</strong><span>{warnings[i]}</span>
         </p>)}
-      </div> : summary && segments.length > 1 && <p className="mt-3 text-sm text-[#36566b]">선택한 운임에서 추가로 주의할 구간이 없어요.</p>}
+      </div> : summary && segments.length > 1 && <p className="mt-3 text-sm text-[#36566b]">입력한 좌석에서 추가로 주의할 구간이 없어요.</p>}
     </div>
     <h3 className="mt-6 mb-2 text-lg font-bold">구간별 수하물 비교</h3>
     <div className="divide-y divide-[#dbe7ee] border-y border-[#dbe7ee]">
@@ -147,7 +156,7 @@ export function JourneySummary({segments,changeFare}: {
           </summary>
           {row.issue ? <p className="pb-3">{row.issue}</p> : info ?
           <div className="mb-4 rounded-xl bg-[#f3f8fa] p-4 leading-7">
-            <strong>{info.region} · {row.choices.find(c=>c.id===row.fare)?.label ?? "위에서 운임을 선택하세요"}</strong>
+            <strong>{info.region} · {row.choices.find(c=>c.id===row.fare)?.label ?? "좌석 정보가 없어요"}</strong>
             {single && r && <>
               <p>기내 · {single.cabin} · {single.size}</p>
               <p>{single.extra}</p>
@@ -155,7 +164,7 @@ export function JourneySummary({segments,changeFare}: {
             </>}
             <p className="text-sm text-[#476476]">{info.note}</p>
           </div> :
-          <BaggageCard flight={row.flight} fare={row.fare} className="mb-4 rounded-xl bg-[#f7fafc] p-4 [&_label]:hidden [&_h2]:hidden" onFareChange={v=>changeFare(row.id,v)}/>}
+          <BaggageCard flight={row.flight} fare={row.fare} className="mb-4 rounded-xl bg-[#f7fafc] p-4 [&_h2]:hidden"/>}
           {info && <a className="mb-4 inline-block text-sm underline" href={info.source} target="_blank" rel="noreferrer">{info.sourceLabel}</a>}
         </details>;
       })}

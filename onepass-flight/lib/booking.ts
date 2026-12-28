@@ -1,0 +1,47 @@
+import type { Flight } from "./flight";
+
+// This record stays local. Never append it to Flight, Leg or a shared trip token.
+export type Booking = { site:string; url:string; checkIn:string };
+export const emptyBooking:Booking = {site:"",url:"",checkIn:""};
+
+export function safeAddress(value:string) {
+  const text=value.trim();
+  if (!text || /[\s\\\u0000-\u001f\u007f]/.test(text)) return "";
+  const address=/^https:\/\//i.test(text)?text:"https://"+text;
+  if (!/^https:\/\/[^/?#@]+(?:[/?#]|$)/i.test(address)) return "";
+  try {
+    const url=new URL(address);
+    if (url.username || url.password || url.protocol!=="https:" ||
+        !url.hostname.includes(".") || url.hostname.endsWith(".") || url.hostname.startsWith(".")) return "";
+    return url.href;
+  } catch {return "";}
+}
+
+export function readBooking(value:string|null):Booking {
+  if (!value) return emptyBooking;
+  try {
+    const data=JSON.parse(value);
+    if (typeof data.site!=="string" || typeof data.url!=="string" || typeof data.checkIn!=="string") return emptyBooking;
+    return {site:data.site.slice(0,60),url:safeAddress(data.url),checkIn:safeAddress(data.checkIn)};
+  } catch {return emptyBooking;}
+}
+
+const sites:Record<string,[string,string]> = {
+  KE:["대한항공","https://www.koreanair.com/check-in"],
+  "7C":["제주항공","https://wcc.jejuair.net/ko/ibe/checkin/viewCheckin.do"],
+  AF:["에어프랑스","https://wwws.airfrance.fr/en/check-in"],
+  BA:["영국항공","https://www.britishairways.com/travel/olcilandingpageauthreq/public/en_us"],
+  LO:["LOT","https://www.lot.com/us/en/check-in"],
+  TP:["TAP","https://www.flytap.com/en-us/check-in-information"],
+  TW:["트리니티항공","https://www.trinityairways.com/app/reservation/searchCheckinItinerary"],
+  LJ:["진에어","https://www.jinair.com/ready/checkin"],
+};
+const aliases:Record<string,string>={KAL:"KE",JJA:"7C",AFR:"AF",BAW:"BA",LOT:"LO",TAP:"TP",TWB:"TW",JNA:"LJ"};
+
+export function officialCheckIn(f:Flight) {
+  if (f.codeshare===true || /^(canceled|cancelled)$/i.test(f.status??"")) return null;
+  const code=f.number.toUpperCase().replace(/\s/g,"").match(/^([A-Z]{3}|[A-Z0-9]{2})\d/)?.[1]??"";
+  const airline=aliases[code]??code;
+  const site=sites[airline];
+  return site ? {name:site[0],href:site[1],guide:airline==="TP"||airline==="LJ"} : null;
+}

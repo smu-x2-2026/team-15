@@ -25,7 +25,8 @@ for (const [fare, expected] of [
     ...leg, id: flightId(leg.flight),
     fare: leg.flight.number === "7C102" ? fare : leg.fare,
   }));
-  const html = renderToStaticMarkup(createElement(JourneySummary, {segments, changeFare() {}}));
+  const html = renderToStaticMarkup(createElement(JourneySummary, {segments}));
+  assert.ok(!html.includes("<select"), "baggage view must not ask for a seat");
   const rows = Array.from(html.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/g),
     m => m[1].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
   const row = rows.find(line => line.includes("7C102"));
