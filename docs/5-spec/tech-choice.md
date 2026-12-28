@@ -1,7 +1,10 @@
 # 기술 선택 기록
 
-| 영역 | 고른 것 | 후보(버린 것) | 고른 이유·버린 이유(써 본 근거) | 막힌 점과 해결 |
-|---|---|---|---|---|
-| DB·인증 |  |  |  |  |
-| 배포 |  |  |  |  |
-| LLM API |  |  |  |  |
+| 영역 | 현재 방식 | 근거 및 제약 |
+|---|---|---|
+| 화면 | Next.js App Router, TypeScript, Tailwind CSS | 별도 앱의 package.json과 app/page.tsx에서 확인했다. 팀 저장소에는 아직 앱 패키지가 없다. |
+| 항공편 | 서버리스 /api/flight에서 AeroDataBox 호출 | app/api/flight/route.ts와 배포용 worker/flight.ts가 서버에서 직접 호출한다. n8n 실행 의존성은 찾지 못했다. |
+| 수하물 | 앱에 포함된 노선·운임 규정 | app/journey-summary.tsx가 규정을 선택한다. 제주항공은 app/jeju-air-baggage.tsx에 정의돼 있다. 규정 JSON 분리는 계획 단계다. |
+| 여행 저장 | 브라우저 저장소와 공유 시점의 링크 | app/trip-data.ts에서 처리한다. DB나 계정 동기화를 사용하지 않는다. |
+| 공식 조회 | app/official-status.tsx의 고정 주소 | 공식 페이지로 이동한다. 각 사이트의 자동 조회 지원 여부는 따로 확인해야 한다. |
+| 배포 | 현행 시안은 Sites, Vercel은 후보 | 팀 저장소와 공개 시안은 자동으로 동기화되지 않는다. |
