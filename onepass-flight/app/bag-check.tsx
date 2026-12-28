@@ -4,6 +4,8 @@ import { useState } from "react";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { cabinSize, common, koreanAir, personalItemSize } from "../lib/airline-rules";
 import { limits, type Segment } from "../lib/baggage-rules";
+import { commonCabinSize, validSize } from "../lib/bag-size";
+import { BagFigure } from "./bag-figure";
 
 const blank = () => ({ mode:"both", kg:"", h:"", w:"", d:"" });
 type Bag = ReturnType<typeof blank>;
@@ -67,7 +69,8 @@ export function assess(segment:Segment, bags:Bag[], cabin:boolean) {
 
 export function BagCheck({segments}:{segments:Segment[]}) {
   const [bags,setBags] = useState([blank()]);
-  const ready = bags.every(b => fields.every(([key]) => +b[key]>0 && +b[key]<=999 && /^\d+(\.\d{1,2})?$/.test(b[key])));
+  const ready = bags.every(b => fields.every(([key]) => validSize(b[key])));
+  const base = commonCabinSize(segments);
   function edit(i:number, changes:Partial<Bag>) {
     setBags(old => old.map((b,j) => i===j ? {...b,...changes} : b));
   }
@@ -81,8 +84,10 @@ export function BagCheck({segments}:{segments:Segment[]}) {
           <strong>가방 {i+1}</strong>
           {bags.length>1 && <button type="button" aria-label={`가방 ${i+1} 빼기`} className="px-2 text-sm underline" onClick={()=>setBags(bags.filter((_,j)=>j!==i))}>빼기</button>}
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <label className="col-span-2 grid gap-1 text-sm lg:col-span-1">가져가는 방법
+        <div className="grid items-center gap-4 sm:grid-cols-[230px_minmax(0,1fr)]">
+        <BagFigure name={`가방 ${i+1}`} bag={b} base={b.mode==="hold"?null:base}/>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="col-span-2 grid gap-1 text-sm">가져가는 방법
             <select value={b.mode} className="w-full rounded-lg border border-[#c6d9e4] bg-white p-2 text-base" onChange={e=>edit(i,{mode:e.target.value})}>
               <option value="both">둘 다 비교</option><option value="cabin">기내</option><option value="hold">위탁</option>
             </select>
@@ -90,6 +95,7 @@ export function BagCheck({segments}:{segments:Segment[]}) {
           {fields.map(([key,label,unit])=><label key={key} className="grid min-w-0 gap-1 text-sm">{label} ({unit})
             <input type="number" min="0.01" max="999" step="0.01" inputMode="decimal" aria-label={`가방 ${i+1} ${label} (${unit})`} className="w-full min-w-0 rounded-lg border border-[#c6d9e4] bg-white p-2 text-base" value={b[key]} onChange={e=>edit(i,{[key]:e.target.value})}/>
           </label>)}
+        </div>
         </div>
       </fieldset>)}
       <div className="flex justify-between">
