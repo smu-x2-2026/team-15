@@ -8,7 +8,7 @@ require.extensions[".ts"] = require.extensions[".tsx"] = (mod, path) => mod._com
   }}).outputText, path);
 const { renderToStaticMarkup } = require("react-dom/server");
 const { createElement } = require("react");
-const { tripDays, focusRow } = require("../lib/trip-day");
+const { tripDays, focusRow, dayLabel } = require("../lib/trip-day");
 const { nextDeparture } = require("../lib/next-flight");
 const { simulateUpdate } = require("../lib/flight-updates");
 const { OfficialStatus } = require("../app/official-status");
@@ -46,6 +46,25 @@ assert.deepEqual(at(change("cancel"), "2027-02-15T12:00+09:00"), [",", -1]);
 const late = {...jeju[1], status: "Delayed"};
 assert.deepEqual(at([jeju[0], late], "2027-02-15T18:00+09:00"), ["past,today", 1]);
 assert.deepEqual(at([{...jeju[0], status: "Arrived"}, jeju[1]], "2027-02-12T09:30+09:00"), ["past,next", 1]);
+
+// One highlight at a time: it follows the clock from the first flight of the day to the second.
+const labels = (flights, time) => {
+  const now = Date.parse(time);
+  const next = nextDeparture([{legs: flights.map(flight => ({flight})), demo: true}], now).next?.flight;
+  const states = tripDays(flights, now, next), main = focusRow(states);
+  return flights.map((f, i) => (i === main ? "*" : "") + dayLabel(states[i], i === main, f, now)).slice(-2);
+};
+assert.deepEqual(labels(europe, "2027-04-30T07:30+02:00"), ["*오늘 10:30 출발", "오늘 일정"]);
+assert.deepEqual(labels(europe, "2027-04-30T10:29+02:00"), ["*오늘 10:30 출발", "오늘 일정"]);
+assert.deepEqual(labels(europe, "2027-04-30T10:30+02:00"), ["출발 시각 지남", "*오늘 16:10 출발"]);
+assert.deepEqual(labels(europe, "2027-04-30T14:00+02:00"), ["지난 일정", "*오늘 16:10 출발"]);
+assert.deepEqual(labels(europe, "2027-04-30T17:00+02:00"), ["지난 일정", "*출발 시각 지남"]);
+assert.deepEqual(labels(jeju, "2027-02-13T12:00+09:00"), ["지난 일정", "*다음 항공편"]);
+assert.deepEqual(labels(change("delay"), "2027-02-15T18:00+09:00"), ["지난 일정", "*오늘 18:30 출발"]);
+// No new time, or a new time after midnight: never print a wrong "today" time.
+assert.deepEqual(labels([jeju[0], late], "2027-02-15T18:00+09:00"), ["지난 일정", "*오늘 탑승"]);
+const overnight = {...late, departure: {...late.departure, revisedLocal: "2027-02-16T00:30+09:00"}};
+assert.deepEqual(labels([jeju[0], overnight], "2027-02-15T18:00+09:00"), ["지난 일정", "*오늘 탑승"]);
 
 // Missing times are left plain instead of guessed.
 const unknown = {...jeju[0], departure: {...jeju[0].departure, scheduledLocal: null}};

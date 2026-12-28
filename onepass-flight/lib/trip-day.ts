@@ -1,11 +1,8 @@
 import type { Airport, Flight } from "./flight";
 import { departureInstant } from "./check-in-time";
-import { airborne, cancelled, effectiveAt } from "./flight-updates";
+import { airborne, cancelled, effectiveAt, revisedClock } from "./flight-updates";
 
 export type DayState = "past"|"departed"|"today"|"next"|"";
-export const dayLabels:Record<DayState,string> = {
-  past:"지난 일정", departed:"출발 시각 지남", today:"오늘 탑승", next:"다음 항공편", "":"",
-};
 
 // Calendar day at the airport itself, read from the gap between its local and exact scheduled times.
 function localDay(airport:Airport, time:number) {
@@ -36,8 +33,19 @@ export function tripDays(flights:Flight[], now:number, next?:Flight):DayState[] 
   return states.map((s,i) => s || (!onDay && flights[i]===next ? "next" : ""));
 }
 
-// The row to bring into view: the flight to board first, then one in the air, then the next one.
+// The only highlighted row: the first flight still to board today, then one in the air, then the next one.
 export function focusRow(states:DayState[]) {
   for (const state of ["today","departed","next"] as const) if (states.includes(state)) return states.indexOf(state);
   return -1;
+}
+
+export function dayLabel(state:DayState, main:boolean, f:Flight, now:number) {
+  if (state==="past") return "지난 일정";
+  if (state==="departed") return "출발 시각 지남";
+  if (state==="next") return "다음 항공편";
+  if (state!=="today") return "";
+  if (!main) return "오늘 일정";
+  // Show the time only when it is still ahead today; a delay can have no new time or pass midnight.
+  const clock = revisedClock(f.departure) ?? f.departure.scheduledLocal?.trim().slice(0,16).replace("T"," ");
+  return clock && effectiveAt(f.departure)>now && clock.slice(0,10)===localDay(f.departure,now) ? `오늘 ${clock.slice(11)} 출발` : "오늘 탑승";
 }
