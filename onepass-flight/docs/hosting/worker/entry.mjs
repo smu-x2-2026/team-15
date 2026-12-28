@@ -5,6 +5,10 @@ export default {
       if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
       return GET(request, env.AERODATABOX_API_KEY);
     }
+    if (pathname === "/api/baggage") {
+      if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
+      return baggage.GET(request);
+    }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
