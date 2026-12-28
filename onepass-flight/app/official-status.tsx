@@ -7,6 +7,8 @@ const sites:Record<string,[string,string]>={
   "7C":["제주항공","www.jejuair.net/ko/prepare/flight/viewScheduleInfo.do?index=2"],
   TW:["트리니티항공","www.trinityairways.com/app/serviceInfo/flightStatus"],
   LJ:["진에어","www.jinair.com/ready/flight?directID=flightCont02"],
+  ZE:["이스타항공","main.eastarjet.com/service-guide/booking-flight/flight-status"],
+  RF:["에어로케이","www.aerok.com/ko-KR/booking/flight-info"],
   UA:["유나이티드항공","www.united.com/en/us/flightstatus"],
   DL:["델타항공","www.delta.com/flightstatus/"],
   AF:["에어프랑스","wwws.airfrance.fr/en/flight-status"],
@@ -15,7 +17,7 @@ const sites:Record<string,[string,string]>={
   TP:["TAP","www.flytap.com/en-us/flight-information"],
   CX:["캐세이퍼시픽","www.cathaypacific.com/cx/ko_KR/prepare-trip/flight-status.html"]
 };
-const aliases:Record<string,string>={KAL:"KE",JJA:"7C",TWB:"TW",AAR:"OZ",JNA:"LJ",UAL:"UA",DAL:"DL",AFR:"AF",BAW:"BA",LOT:"LO",TAP:"TP",CPA:"CX"};
+const aliases:Record<string,string>={KAL:"KE",JJA:"7C",TWB:"TW",AAR:"OZ",JNA:"LJ",ESR:"ZE",EOK:"RF",UAL:"UA",DAL:"DL",AFR:"AF",BAW:"BA",LOT:"LO",TAP:"TP",CPA:"CX"};
 
 export function OfficialStatus({flight:f,demo,notice=false,brief=false}:{flight:Flight;demo:boolean;notice?:boolean;brief?:boolean}) {
   const code=f.number.toUpperCase().replace(/\s/g,"").match(/^([A-Z]{3}|[A-Z0-9]{2})\d/)?.[1]??"";

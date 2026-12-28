@@ -2,21 +2,13 @@ import type { Airport, Flight } from "../lib/flight";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { isKoreanAirport, localTimeBeforeDeparture, minutesBeforeDeparture } from "../lib/check-in-time";
 import { isAirFranceLisbon, isJejuAirDomestic } from "../lib/baggage-rules";
+import { lowCostCheckIn, type CheckInRule } from "../lib/check-in-rules";
 
 const koreanOnline = "https://www.koreanair.com/contents/plan-your-travel/check-in/self-check-in/online-check-in";
 const koreanCounter = "https://www.koreanair.com/contents/plan-your-travel/check-in/counter-check-in/airport-counter";
 const jejuGuide = "https://www.jejuair.net/ko/linkService/fastProcedure/guide.do?index=2";
 const airFranceOnline = "https://wwws.airfrance.fr/en/information/aeroport/enregistrement";
 const parisCounter = "https://wwws.airfrance.fr/fr-fr/vols-de-paris";
-
-type CheckInRule = {
-  opens: number | null;
-  closesOnline: number | null;
-  closesCounter: number | null;
-  typicalCounter?: boolean;
-  note: string;
-  links: { href: string; label: string }[];
-};
 
 export function checkInRule(flight: Flight): CheckInRule | null {
   if (flight.codeshare === true) return null;
@@ -52,7 +44,7 @@ export function checkInRule(flight: Flight): CheckInRule | null {
       ],
     };
   }
-  if (!isKoreanAirFlight(flight)) return null;
+  if (!isKoreanAirFlight(flight)) return lowCostCheckIn(flight);
 
   const airports = [flight.departure, flight.arrival];
   const domestic = airports.every(isKoreanAirport);

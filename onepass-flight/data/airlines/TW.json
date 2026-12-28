@@ -32,5 +32,6 @@
       "regular": { "event": 1, "smart": 1, "normal": 1, "business": 2 },
       "centralAsiaBeforeChange": { "event": 2, "smart": 2, "normal": 2, "business": 3 }
     }
-  }
+  },
+  "crossCheckedAt": "2026-12-28"
 }

@@ -35,13 +35,16 @@ const sites:Record<string,[string,string]> = {
   TP:["TAP","https://www.flytap.com/en-us/check-in-information"],
   TW:["트리니티항공","https://www.trinityairways.com/app/reservation/searchCheckinItinerary"],
   LJ:["진에어","https://www.jinair.com/ready/checkin"],
+  ZE:["이스타항공","https://main.eastarjet.com/service-guide/online-check-in"],
+  RF:["에어로케이","https://www.aerok.com/ko-KR/boarding/check-in"],
+  YP:["에어프레미아","https://www.airpremia.com/a/ko/checkin/online"],
 };
-const aliases:Record<string,string>={KAL:"KE",JJA:"7C",AFR:"AF",BAW:"BA",LOT:"LO",TAP:"TP",TWB:"TW",JNA:"LJ"};
+const aliases:Record<string,string>={KAL:"KE",JJA:"7C",AFR:"AF",BAW:"BA",LOT:"LO",TAP:"TP",TWB:"TW",JNA:"LJ",ESR:"ZE",EOK:"RF",APZ:"YP"};
 
 export function officialCheckIn(f:Flight) {
   if (f.codeshare===true || /^(canceled|cancelled)$/i.test(f.status??"")) return null;
   const code=f.number.toUpperCase().replace(/\s/g,"").match(/^([A-Z]{3}|[A-Z0-9]{2})\d/)?.[1]??"";
   const airline=aliases[code]??code;
   const site=sites[airline];
-  return site ? {name:site[0],href:site[1],guide:airline==="TP"||airline==="LJ"} : null;
+  return site ? {name:site[0],href:site[1],guide:["TP","LJ","ZE"].includes(airline)} : null;
 }
