@@ -3,6 +3,10 @@
 import { jejuAirFares } from "../lib/baggage-rules";
 import { cabinSize, common, jejuAir, personalItemSize } from "../lib/airline-rules";
 
+export function jejuCabinLabel(count: number, kg: number) {
+  return `기내 가방 ${count}개 + 개인 소지품 1개 · 합계 ${kg}kg 이내`;
+}
+
 export function JejuAirBaggage({ fare }: { fare: string }) {
   const selected = jejuAirFares.find(({ id }) => id === fare);
 
@@ -11,7 +15,7 @@ export function JejuAirBaggage({ fare }: { fare: string }) {
       {selected && <dl className="grid gap-3">
         <div className="rounded-xl bg-[#eef5f8] p-3.5">
           <dt className="text-sm font-bold text-[#36566b]">기내 수하물</dt>
-          <dd className="mt-1 font-bold">기내 가방 {jejuAir.carryOn.count}개 + 개인 소지품 1개 · 합계 {jejuAir.carryOn.kg} kg 이내</dd>
+          <dd className="mt-1 font-bold">{jejuCabinLabel(jejuAir.carryOn.count, jejuAir.carryOn.kg)}</dd>
           <dd className="mt-1 text-sm">기내 캐리어 {cabinSize(jejuAir.carryOn)} 이내</dd>
           <dd className="mt-1 text-sm">개인 소지품 {personalItemSize} 이내</dd>
         </div>

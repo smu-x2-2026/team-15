@@ -30,6 +30,10 @@ for (const [fare, expected] of [
   const rows = Array.from(html.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/g),
     m => m[1].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
   const row = rows.find(line => line.includes("7C102"));
+  const cabin = "기내 가방 1개 + 개인 소지품 1개 · 합계 10kg 이내";
+  assert.ok(html.includes(`>${cabin}</dd>`));
+  assert.ok(row.includes(cabin));
+  assert.ok(!rows.find(line => line.includes("KE1013")).includes(cabin));
   assert.ok(row, "7C102 summary is missing");
   assert.equal(row.split("무료 위탁").length - 1, 1, row);
   assert.ok(row.includes("무료 위탁 " + expected), row);
