@@ -1,0 +1,74 @@
+{
+  "code": "KE",
+  "name": "대한항공",
+  "scope": "국내선과 국제선",
+  "verifiedAt": null,
+  "sources": {
+    "carryOn": "https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage?hl=de",
+    "checked": "https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/free-baggage",
+    "fees": "https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/excess-baggage",
+    "domesticFees": "https://www.koreanair.com/contents/footer/terms-and-policies/service-fee/dom",
+    "purchase": "https://www.koreanair.com/contents/booking/additional-service/excess-baggage"
+  },
+  "fares": [
+    { "id": "saver", "label": "일반석 · 세이버", "cabin": "standard" },
+    { "id": "economy", "label": "일반석 · 세이버 제외", "domesticLabel": "일반석", "cabin": "standard" },
+    { "id": "premium", "label": "프리미엄석", "cabin": "standard" },
+    { "id": "prestige", "label": "프레스티지석", "domesticLabel": "프레스티지석", "cabin": "upper" },
+    { "id": "first", "label": "일등석", "cabin": "upper" }
+  ],
+  "carryOn": {
+    "width": 40,
+    "depth": 20,
+    "sumCm": 115,
+    "standard": { "count": 1, "kg": 10, "personalItem": true },
+    "upper": { "count": 2, "kg": 18, "personalItem": false },
+    "exception": {
+      "note": "아래 노선은 이 날짜 출발편부터 상위 좌석의 기내 기준이 다름",
+      "from": "2026-12-17",
+      "upper": { "count": 2, "kg": 20, "personalItem": true },
+      "routes": {
+        "ICN": ["LHR", "LGW", "IST", "SYD", "GUM", "HKT", "PNH", "KTI", "DYG", "XIY", "SZX"],
+        "PUS": ["GUM", "DAD", "CEB", "TAO", "NGO"],
+        "CJU": ["CJJ", "PUS", "KWJ", "HIN", "USN", "RSU"]
+      }
+    }
+  },
+  "checked": {
+    "domestic": {
+      "economy": { "totalKg": 20 },
+      "prestige": { "totalKg": 30 }
+    },
+    "international": {
+      "saver": { "pieces": 1, "perBagKg": 23 },
+      "economy": { "pieces": 1, "perBagKg": 23 },
+      "premium": { "pieces": 1, "perBagKg": 23 },
+      "prestige": { "pieces": 2, "perBagKg": 32 },
+      "first": { "pieces": 3, "perBagKg": 32 }
+    },
+    "americas": {
+      "note": "브라질을 포함한 미주 출도착",
+      "saver": { "pieces": 1, "perBagKg": 23 },
+      "economy": { "pieces": 2, "perBagKg": 23 },
+      "premium": { "pieces": 2, "perBagKg": 23 },
+      "prestige": { "pieces": 2, "perBagKg": 32 },
+      "first": { "pieces": 3, "perBagKg": 32 }
+    },
+    "brazilBefore20250630": {
+      "note": "브라질 출도착 일반석을 2025-06-29까지 발권한 경우",
+      "pieces": 2,
+      "perBagKg": 32
+    }
+  },
+  "fees": {
+    "currency": "KRW",
+    "domesticPerKg": 2000,
+    "parisEconomy": {
+      "note": "인천 출발 파리 샤를드골 도착 일반석",
+      "secondBag": 130000,
+      "nextBag": 200000,
+      "heavy": { "fromKg": 24, "toKg": 32, "price": 100000 },
+      "large": { "fromCm": 159, "toCm": 203, "price": 200000 }
+    }
+  }
+}

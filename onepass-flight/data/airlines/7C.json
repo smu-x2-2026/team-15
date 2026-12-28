@@ -1,0 +1,23 @@
+{
+  "code": "7C",
+  "name": "제주항공",
+  "scope": "국내선",
+  "verifiedAt": null,
+  "sources": {
+    "carryOn": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/cabinBaggage.do",
+    "checked": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/trustBaggage.do",
+    "fees": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/baggageFare.do",
+    "purchase": "https://www.jejuair.net/ko/additionalService/service/preorderedBaggage.do"
+  },
+  "carryOn": { "count": 1, "kg": 10, "personalItem": true, "width": 40, "depth": 20 },
+  "fares": [
+    { "id": "basic", "label": "베이직", "checkedKg": 0 },
+    { "id": "standard", "label": "스탠다드", "checkedKg": 15 },
+    { "id": "biz-lite", "label": "BIZ LITE", "checkedKg": 30 }
+  ],
+  "fees": {
+    "currency": "KRW",
+    "online": { "firstKg": 15, "firstPrice": 15000, "extraKg": 5, "extraPrice": 10000, "hoursBefore": 24 },
+    "airportPerKg": 3000
+  }
+}

@@ -1,23 +1,15 @@
 import type { Flight } from "./flight";
+import { koreanAir } from "./airline-rules";
 
-export const koreanAirCarryOn = "https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage?hl=de";
-export const koreanAirChecked = "https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/free-baggage";
+export const koreanAirCarryOn = koreanAir.sources.carryOn;
+export const koreanAirChecked = koreanAir.sources.checked;
 
-const fares = [
-  { id: "saver", label: "일반석 · 세이버" },
-  { id: "economy", label: "일반석 · 세이버 제외" },
-  { id: "premium", label: "프리미엄석" },
-  { id: "prestige", label: "프레스티지석" },
-  { id: "first", label: "일등석" },
-] as const;
-export type KoreanAirFare = (typeof fares)[number]["id"];
+const fares = koreanAir.fares;
+export type KoreanAirFare = string;
+type Checked = { totalKg?: number; pieces?: number; perBagKg?: number };
 
-// Korean Air lists these carry-on exceptions for departures from 2026-12-17.
-const carryOnExceptions: Record<string, readonly string[]> = {
-  ICN: ["LHR", "LGW", "IST", "SYD", "GUM", "HKT", "PNH", "KTI", "DYG", "XIY", "SZX"],
-  PUS: ["GUM", "DAD", "CEB", "TAO", "NGO"],
-  CJU: ["CJJ", "PUS", "KWJ", "HIN", "USN", "RSU"],
-};
+const { exception: carryOnException, ...carryOnRules } = koreanAir.carryOn;
+const exceptionRoutes: Record<string, string[]> = carryOnException.routes;
 
 function routeGroup({ departure, arrival }: Flight) {
   const airports = [departure.icao, arrival.icao];
@@ -30,7 +22,7 @@ function routeGroup({ departure, arrival }: Flight) {
 
 export function koreanAirFares(flight: Flight) {
   if (routeGroup(flight) !== "domestic") return fares;
-  return [{ id: "economy", label: "일반석" }, fares[3]] as const;
+  return fares.flatMap(({ id, domesticLabel }) => domesticLabel ? [{ id, label: domesticLabel }] : []);
 }
 
 export function isKoreanAirFlight(flight: Flight) {
@@ -40,26 +32,21 @@ export function isKoreanAirFlight(flight: Flight) {
 
 export function koreanAirAllowance(flight: Flight, fare: KoreanAirFare) {
   const group = routeGroup(flight);
-  const upperCabin = fare === "prestige" || fare === "first";
+  const upperCabin = fares.find(({ id }) => id === fare)?.cabin === "upper";
   const { departure, arrival, departureDate } = flight;
-  const exception = departureDate >= "2026-12-17" && (
-    carryOnExceptions[departure.code]?.includes(arrival.code) ||
-    carryOnExceptions[arrival.code]?.includes(departure.code)
+  const exception = departureDate >= carryOnException.from && (
+    exceptionRoutes[departure.code]?.includes(arrival.code) ||
+    exceptionRoutes[arrival.code]?.includes(departure.code)
   );
 
-  const carryOn = {
-    count: upperCabin ? 2 : 1,
-    kg: upperCabin ? (exception ? 20 : 18) : 10,
-    personalItem: !upperCabin || Boolean(exception),
-  };
-  const total = upperCabin ? 30 : 20;
-  const pieces = upperCabin ? (fare === "first" ? 3 : 2)
-    : fare !== "saver" && (group === "americas" || group === "brazil") ? 2 : 1;
-  const perBag = upperCabin ? 32 : 23;
-  const checked = group === "domestic" ? {
-    total, pieces: Infinity, perBag: Infinity, allowance: `총 ${total} kg 이내`,
-  } : group === "unknown" ? null : {
-    total: Infinity, pieces, perBag, allowance: `${pieces}개 · 개당 ${perBag} kg 이내`,
+  const { width, depth } = carryOnRules;
+  const carryOn = { width, depth, ...(!upperCabin ? carryOnRules.standard : exception ? carryOnException.upper : carryOnRules.upper) };
+  const table: Record<string, unknown> = group === "domestic" ? koreanAir.checked.domestic
+    : group === "international" ? koreanAir.checked.international : koreanAir.checked.americas;
+  const rule = group === "unknown" ? undefined : table[fare] as Checked | undefined;
+  const checked = !rule ? null : {
+    total: rule.totalKg ?? Infinity, pieces: rule.pieces ?? Infinity, perBag: rule.perBagKg ?? Infinity,
+    allowance: rule.totalKg ? `총 ${rule.totalKg} kg 이내` : `${rule.pieces}개 · 개당 ${rule.perBagKg} kg 이내`,
   };
   const brazilEconomy = group === "brazil" && (fare === "economy" || fare === "saver");
 

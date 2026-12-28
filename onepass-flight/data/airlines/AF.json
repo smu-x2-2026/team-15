@@ -1,0 +1,19 @@
+{
+  "code": "AF",
+  "name": "에어프랑스",
+  "scope": "파리 샤를드골–리스본 직항 일반석",
+  "verifiedAt": null,
+  "sources": {
+    "baggage": "https://wwws.airfrance.fr/en/information/bagages/bagage-cabine-soute",
+    "fees": "https://wwws.airfrance.fr/en/information/bagages/bagages-supplementaires-plus-grands-plus-lourds"
+  },
+  "carryOn": { "count": 1, "kg": 12, "personalItem": true, "width": 35, "depth": 25 },
+  "checkedPerBagKg": 23,
+  "fares": [
+    { "id": "basic", "label": "일반석 · Basic", "cabinBag": false, "checkedPieces": 0 },
+    { "id": "light", "label": "일반석 · Light", "cabinBag": true, "checkedPieces": 0 },
+    { "id": "standard", "label": "일반석 · Standard", "cabinBag": true, "checkedPieces": 1 },
+    { "id": "flex", "label": "일반석 · Flex", "cabinBag": true, "checkedPieces": 1 }
+  ],
+  "fees": { "maxSumCm": 300, "onlineHoursBefore": 30 }
+}

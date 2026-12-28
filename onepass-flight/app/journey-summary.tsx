@@ -1,6 +1,7 @@
 import { policy } from "../lib/extra-airlines";
 import { BaggageCard } from "./baggage-card";
 import type { Flight } from "../lib/flight";
+import { airFrance, common, jejuAir, personalItemSize } from "../lib/airline-rules";
 import { koreanAirAllowance, koreanAirFares, isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { isAirFranceLisbon, airFranceFares } from "./air-france-baggage";
 import { isJejuAirDomestic, jejuAirFares } from "./jeju-air-baggage";
@@ -16,7 +17,7 @@ export function options(f: Flight) {
   const info = policy(f);
   if (info) return info.choices;
   if (isJejuAirDomestic(f)) return jejuAirFares;
-  if (isAirFranceLisbon(f)) return airFranceFares.map(([id,label]) => ({id,label}));
+  if (isAirFranceLisbon(f)) return airFranceFares;
   return isKoreanAirFlight(f) ? koreanAirFares(f) : [];
 }
 
@@ -26,17 +27,17 @@ export function limits({ flight, fare }: Segment): Limits | null {
   if (info) return info.rule(fare);
   if (isJejuAirDomestic(flight)) {
     const total = jejuAirFares.find(o => o.id === fare)!.checkedKg;
-    return { count:1, kg:10, personalItem:true, width:40, depth:20, total, pieces:Infinity, perBag:Infinity };
+    return { ...jejuAir.carryOn, total, pieces:Infinity, perBag:Infinity };
   }
   if (isAirFranceLisbon(flight)) {
-    const basic = fare === "basic";
-    return { count:basic ? 0 : 1, kg:basic ? Infinity : 12, personalItem:true, width:35, depth:25,
-      pieces:basic || fare === "light" ? 0 : 1, total:Infinity, perBag:23 };
+    const { cabinBag, checkedPieces } = airFranceFares.find(o => o.id === fare)!;
+    return { ...airFrance.carryOn, ...(!cabinBag && {count:0, kg:Infinity}),
+      pieces:checkedPieces, total:Infinity, perBag:airFrance.checkedPerBagKg };
   }
   const choice = koreanAirFares(flight).find(o => o.id === fare);
   if (!choice) return null;
   const rule = koreanAirAllowance(flight, choice.id);
-  return rule.checked && { ...rule.carryOn, width:40, depth:20, ...rule.checked, brazil:rule.brazilEconomy };
+  return rule.checked && { ...rule.carryOn, ...rule.checked, brazil:rule.brazilEconomy };
 }
 
 // Match the seat chosen before lookup to this route. null means the traveler must choose again.
@@ -57,8 +58,8 @@ export function summarize(rules: Limits[]) {
   const noBag = !pieces || !total;
   const personal = rules.every(r => r.personalItem);
   const cabin = count ? `기내 가방 ${count}개 · 합계 ${kg} kg 이내` : "개인 소지품 1개만" + (kg < Infinity ? ` · ${kg} kg 이내` : "");
-  const size = count ? `가방당 55 × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
-  const extra = rules.some(r => r.unverifiedPersonal) ? "개인 소지품 별도 허용 여부는 항공권 확인" : !count || personal ? `개인 소지품${count ? " 1개" : ""} · 40 × 30 × 15 cm 이내` : "개인 소지품도 가방 개수에 포함해 준비하세요.";
+  const size = count ? `가방당 ${common.cabinHeightCm} × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
+  const extra = rules.some(r => r.unverifiedPersonal) ? "개인 소지품 별도 허용 여부는 항공권 확인" : !count || personal ? `개인 소지품${count ? " 1개" : ""} · ${personalItemSize} 이내` : "개인 소지품도 가방 개수에 포함해 준비하세요.";
   const checked = noBag ? "무료 위탁 미포함" : [
     pieces < Infinity && `${pieces}개 · 개당 ${Math.min(perBag,total)} kg 이내`,
     total < Infinity && `총 ${total} kg 이내`,
@@ -75,7 +76,7 @@ export function summarize(rules: Limits[]) {
     else if (count) {
       if (r.count === count && rules.some(o => o.count > count)) notes.push(`기내 가방 ${count}개 제한`);
       if (r.kg === kg && rules.some(o => o.kg > kg)) notes.push(`기내 합계 ${kg} kg 제한`);
-      if (rules.some(o => o.width > r.width || o.depth > r.depth)) notes.push(`기내 55 × ${r.width} × ${r.depth} cm 이내`);
+      if (rules.some(o => o.width > r.width || o.depth > r.depth)) notes.push(`기내 ${common.cabinHeightCm} × ${r.width} × ${r.depth} cm 이내`);
       if (!r.unverifiedPersonal && !r.personalItem && rules.some(o => o.personalItem)) notes.push("개인 소지품 별도 허용 없음");
     }
     if (r.provisional) notes.push("참고 기준 · 발권 내역 확인 필요");
@@ -84,7 +85,7 @@ export function summarize(rules: Limits[]) {
     return notes;
   });
   const cap = Math.min(...rules.map(r=>r.eachCabin ?? Infinity));
-  const side = Math.min(...rules.map(r=>r.holdSize ?? 158));
+  const side = Math.min(...rules.map(r=>r.holdSize ?? common.checkedSumCm));
   const checkedSize = rules.some(r=>r.holdSize===null) ? "위탁 크기는 구간별 상세 규정 확인" : `가방당 세 변 합 ${side} cm 이내`;
   return {cabin: cabin + (count>1 && isFinite(cap) ? ` · 개당 ${cap} kg` : ""),size,extra,checked,noBag,reasons,checkedSize};
 }

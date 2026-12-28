@@ -25,10 +25,11 @@
 | 실시간 조회 | app/api/flight/route.ts, lib/flight.ts |
 | 다음 항공편·지연·결항·수동 갱신 | app/next-flight.tsx, app/flight-updates.tsx, lib/next-flight.ts, lib/flight-updates.ts |
 | 시간대와 체크인 | app/check-in-panel.tsx, lib/check-in-time.ts |
+| 수하물 규정 숫자·출처 | data/README.md, data/airlines/*.json, data/common.json, lib/airline-rules.ts |
 | 운임·수하물·초과 요금 | app/journey-summary.tsx, app/baggage-card.tsx, app/jeju-air-baggage.tsx, app/air-france-baggage.tsx, lib/korean-air-baggage.ts, lib/extra-airlines.ts, app/excess-baggage.tsx |
 | 저장·수정·삭제·공유 | app/trip-data.ts, app/trip-controls.tsx |
 | 개인 예매 링크·공식 출도착 링크 | app/booking-links.tsx, lib/booking.ts, app/official-status.tsx |
-| 예시·검증 | lib/examples.ts, tests/journey.cjs, tests/jeju-basic.cjs, tests/seat-first.cjs |
+| 예시·검증 | lib/examples.ts, tests/journey.cjs, tests/jeju-basic.cjs, tests/seat-first.cjs, tests/rules-data.cjs |
 
 ## 브라우저에서 확인할 흐름
 

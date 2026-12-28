@@ -1,0 +1,16 @@
+{
+  "code": "OZ",
+  "name": "아시아나항공",
+  "scope": "대한항공 통합 전 출발편 일반석 참고값",
+  "verifiedAt": null,
+  "sources": { "merger": "https://news.koreanair.com/?p=34478" },
+  "mergedFrom": "2026-12-17",
+  "carryOn": { "count": 1, "kg": 10, "width": 40, "depth": 20 },
+  "fares": [{ "id": "economy", "label": "일반석" }],
+  "checked": {
+    "note": "sumCm이 null이면 크기 기준 미확인",
+    "domestic": { "totalKg": 20, "sumCm": null },
+    "international": { "pieces": 1, "perBagKg": 23, "sumCm": 158 },
+    "americas": { "pieces": 2, "perBagKg": 23, "sumCm": 158 }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "code": "LJ",
+  "name": "진에어",
+  "scope": "국내선과 일부 국제선. 국제선은 과거 약관 참고값",
+  "verifiedAt": null,
+  "sources": {
+    "domestic": "https://files.jinair.com/documents/국내여객운송약관.pdf#page=13",
+    "international": "https://files.jinair.com/documents/국제여객운송약관_ENG.pdf#page=30"
+  },
+  "carryOn": { "count": 1, "kg": 10, "width": 40, "depth": 20 },
+  "fares": [
+    { "id": "economy", "label": "일반석" },
+    { "id": "jini", "label": "지니비즈" }
+  ],
+  "checked": {
+    "note": "sumCm이 null이면 크기 기준 미확인",
+    "domestic": { "economy": { "totalKg": 15 }, "jini": { "totalKg": 30 }, "sumCm": null },
+    "international": { "economy": { "totalKg": 15 }, "sumCm": null },
+    "guamAustralia": { "economy": { "pieces": 1, "perBagKg": 23 }, "sumCm": 158 }
+  }
+}

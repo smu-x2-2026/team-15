@@ -1,15 +1,9 @@
 "use client";
 
 import type { Flight } from "../lib/flight";
+import { cabinSize, common, jejuAir, personalItemSize } from "../lib/airline-rules";
 
-export const jejuAirFares = [
-  { id: "basic", label: "베이직", checkedKg: 0 },
-  { id: "standard", label: "스탠다드", checkedKg: 15 },
-  { id: "biz-lite", label: "BIZ LITE", checkedKg: 30 },
-] as const;
-
-const carryOn = "https://www.jejuair.net/ko/linkService/boardingProcessGuide/cabinBaggage.do";
-const checked = "https://www.jejuair.net/ko/linkService/boardingProcessGuide/trustBaggage.do";
+export const jejuAirFares = jejuAir.fares;
 
 export function isJejuAirDomestic(flight: Flight) {
   const jejuAir = flight.airline
@@ -27,21 +21,21 @@ export function JejuAirBaggage({ fare }: { fare: string }) {
       {selected && <dl className="grid gap-3">
         <div className="rounded-xl bg-[#eef5f8] p-3.5">
           <dt className="text-sm font-bold text-[#36566b]">기내 수하물</dt>
-          <dd className="mt-1 font-bold">기내 가방 1개 + 개인 소지품 1개 · 합계 10 kg 이내</dd>
-          <dd className="mt-1 text-sm">기내 캐리어 55 × 40 × 20 cm 이내</dd>
-          <dd className="mt-1 text-sm">개인 소지품 40 × 30 × 15 cm 이내</dd>
+          <dd className="mt-1 font-bold">기내 가방 {jejuAir.carryOn.count}개 + 개인 소지품 1개 · 합계 {jejuAir.carryOn.kg} kg 이내</dd>
+          <dd className="mt-1 text-sm">기내 캐리어 {cabinSize(jejuAir.carryOn)} 이내</dd>
+          <dd className="mt-1 text-sm">개인 소지품 {personalItemSize} 이내</dd>
         </div>
         <div className="rounded-xl bg-[#fff2e7] p-3.5">
           <dt className="text-sm font-bold text-[#884318]">무료 위탁 수하물 · 국내선</dt>
           <dd className="mt-1 font-bold">{selected.checkedKg ? `총 ${selected.checkedKg} kg 이내` : "미포함 · 별도 구매"}</dd>
-          <dd className="mt-1 text-sm">가방당 세 변 합 158 cm 이내 · 개당 최대 32 kg</dd>
+          <dd className="mt-1 text-sm">가방당 세 변 합 {common.checkedSumCm} cm 이내 · 개당 최대 {common.checkedMaxKg} kg</dd>
         </div>
       </dl>}
     </div>
     <p className="mt-4 text-sm leading-relaxed text-[#395766]">제주항공 국내선 운항 기준이에요. 운임과 추가 구매 내역은 예약 확인서에서 확인하세요.</p>
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-      <a href={carryOn} className="underline underline-offset-4" target="_blank" rel="noreferrer">공식 기내 규정</a>
-      <a href={checked} className="underline underline-offset-4" target="_blank" rel="noreferrer">공식 위탁 규정</a>
+      <a href={jejuAir.sources.carryOn} className="underline underline-offset-4" target="_blank" rel="noreferrer">공식 기내 규정</a>
+      <a href={jejuAir.sources.checked} className="underline underline-offset-4" target="_blank" rel="noreferrer">공식 위탁 규정</a>
     </div>
   </>;
 }
