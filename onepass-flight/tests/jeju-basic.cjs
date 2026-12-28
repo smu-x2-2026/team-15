@@ -33,7 +33,12 @@ for (const [fare, expected] of [
   const cabin = "기내 가방 1개 + 개인 소지품 1개 · 합계 10kg 이내";
   assert.ok(html.includes(`>${cabin}</dd>`));
   assert.ok(row.includes(cabin));
-  assert.ok(!rows.find(line => line.includes("KE1013")).includes(cabin));
+  assert.ok(rows.find(line => line.includes("KE1013")).includes(cabin));
+  const koreanSize = "세 변 합 115cm 이내 또는 55×40×20cm 이내";
+  assert.ok(html.includes(koreanSize));
+  assert.ok(!html.split("구간별 수하물 비교")[0].includes(koreanSize));
+  const korean = renderToStaticMarkup(createElement(JourneySummary, {segments: [segments[0]]}));
+  assert.ok(korean.split("구간별 수하물 비교")[0].includes(koreanSize));
   assert.ok(row, "7C102 summary is missing");
   assert.equal(row.split("무료 위탁").length - 1, 1, row);
   assert.ok(row.includes("무료 위탁 " + expected), row);
