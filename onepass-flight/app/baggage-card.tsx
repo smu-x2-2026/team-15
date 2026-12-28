@@ -4,6 +4,7 @@ import { useId } from "react";
 import { AirFranceBaggage, isAirFranceLisbon } from "./air-france-baggage";
 import { isJejuAirDomestic, JejuAirBaggage } from "./jeju-air-baggage";
 import type { Flight } from "../lib/flight";
+import { cabinSize, common, koreanAir as rules, personalItemSize } from "../lib/airline-rules";
 import {
   isKoreanAirFlight, koreanAirAllowance, koreanAirCarryOn, koreanAirChecked,
   type KoreanAirFare,
@@ -36,10 +37,10 @@ export function BaggageCard({ flight, className, segment, fare }: {
                 <div className="rounded-xl bg-[#eef5f8] p-3.5">
                   <dt className="text-sm font-bold text-[#36566b]">기내 수하물</dt>
                   <dd className="mt-1 font-bold">가방 {allowance.carryOn.count}개 · {allowance.carryOn.kg} kg 이내</dd>
-                  <dd className="mt-1 text-sm leading-relaxed">가방 무게는 합계 기준이에요. 가방당 세 변 합 115 cm 또는 55 × 40 × 20 cm 이내예요.</dd>
+                  <dd className="mt-1 text-sm leading-relaxed">가방 무게는 합계 기준이에요. 가방당 세 변 합 {rules.carryOn.sumCm} cm 또는 {cabinSize(rules.carryOn)} 이내예요.</dd>
                   {allowance.carryOn.personalItem && <dd className="mt-1 text-sm">
-                    개인 소지품 1개 · 40 × 30 × 15 cm 이내
-                    {allowance.carryOn.count === 1 && allowance.carryOn.kg === 10 && " · 기본 기준에서는 가방과 합쳐 10 kg 이내"}
+                    개인 소지품 1개 · {personalItemSize} 이내
+                    {allowance.carryOn.count === 1 && ` · 기본 기준에서는 가방과 합쳐 ${allowance.carryOn.kg} kg 이내`}
                   </dd>}
                 </div>
                 <div className="rounded-xl bg-[#fff2e7] p-3.5">
@@ -49,8 +50,8 @@ export function BaggageCard({ flight, className, segment, fare }: {
                       <dd className="mt-1 font-bold">{allowance.checked.allowance}
                         {allowance.brazilEconomy && <span className="block text-sm font-normal">2025년 6월 30일 이후 발권 기준</span>}
                       </dd>
-                      {allowance.brazilEconomy && <dd className="mt-1 text-sm">2025년 6월 29일까지 발권한 경우 2개 · 개당 32 kg 이내</dd>}
-                      <dd className="mt-1 text-sm">가방당 세 변 합 158 cm 이내</dd>
+                      {allowance.brazilEconomy && <dd className="mt-1 text-sm">2025년 6월 29일까지 발권한 경우 {rules.checked.brazilBefore20250630.pieces}개 · 개당 {rules.checked.brazilBefore20250630.perBagKg} kg 이내</dd>}
+                      <dd className="mt-1 text-sm">가방당 세 변 합 {common.checkedSumCm} cm 이내</dd>
                     </>
                   ) : <dd className="mt-1 text-sm">공항 정보가 부족해 위탁 기준을 특정할 수 없어요. 예약 확인서를 확인하세요.</dd>}
                 </div>

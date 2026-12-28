@@ -1,0 +1,35 @@
+{
+  "code": "TW",
+  "name": "트리니티항공(구 티웨이)",
+  "scope": "국내선과 주요 국제선",
+  "verifiedAt": null,
+  "sources": { "baggage": "https://www.trinityairways.com/app/serviceInfo/contents/1148" },
+  "fares": [
+    { "id": "event", "label": "이벤트" },
+    { "id": "smart", "label": "스마트" },
+    { "id": "normal", "label": "일반" },
+    { "id": "business", "label": "비즈니스" }
+  ],
+  "carryOn": {
+    "width": 40,
+    "depth": 20,
+    "perBagKg": 10,
+    "standard": { "count": 1, "kg": 10, "personalItem": true },
+    "business": { "count": 2, "kg": 20, "personalItem": false }
+  },
+  "checked": {
+    "sumCm": 203,
+    "pacificSumCm": 158,
+    "changedFrom": "2026-10-25",
+    "weightKg": {
+      "short": { "event": 0, "smart": 15, "normal": 20, "business": 30 },
+      "long": { "event": 15, "smart": 23, "normal": 23, "business": 40 },
+      "australiaBeforeChange": { "event": 23, "smart": 30, "normal": 30, "business": 40 }
+    },
+    "piece": {
+      "perBagKg": 23,
+      "regular": { "event": 1, "smart": 1, "normal": 1, "business": 2 },
+      "centralAsiaBeforeChange": { "event": 2, "smart": 2, "normal": 2, "business": 3 }
+    }
+  }
+}

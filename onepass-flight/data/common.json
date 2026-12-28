@@ -1,0 +1,8 @@
+{
+  "note": "여러 항공사 계산에 함께 쓰는 기준. 단위는 cm와 kg",
+  "verifiedAt": null,
+  "cabinHeightCm": 55,
+  "personalItemCm": [40, 30, 15],
+  "checkedSumCm": 158,
+  "checkedMaxKg": 32
+}

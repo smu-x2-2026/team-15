@@ -1,14 +1,11 @@
 import { policy } from "../lib/extra-airlines";
 import type { Flight } from "../lib/flight";
+import { airFrance, common, jejuAir, koreanAir, won } from "../lib/airline-rules";
 import { isKoreanAirFlight, koreanAirAllowance, koreanAirFares } from "../lib/korean-air-baggage";
 import { airFranceFares, isAirFranceLisbon } from "./air-france-baggage";
 import { isJejuAirDomestic, jejuAirFares } from "./jeju-air-baggage";
 
-const keFees = "https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/excess-baggage";
-const kePurchase = "https://www.koreanair.com/contents/booking/additional-service/excess-baggage";
-const afFees = "https://wwws.airfrance.fr/en/information/bagages/bagages-supplementaires-plus-grands-plus-lourds";
-const jejuFees = "https://www.jejuair.net/ko/linkService/boardingProcessGuide/baggageFare.do";
-const jejuPurchase = "https://www.jejuair.net/ko/additionalService/service/preorderedBaggage.do";
+const { checkedMaxKg: maxKg, checkedSumCm: sumCm } = common;
 
 type Guide = {
   fareLabel: string;
@@ -25,30 +22,32 @@ function guideFor(flight: Flight, fare: string): Guide | null {
   if (isJejuAirDomestic(flight)) {
     const selected = jejuAirFares.find(({ id }) => id === fare);
     if (!selected) return null;
+    const { online, airportPerKg } = jejuAir.fees;
     return {
       fareLabel: selected.label,
       extra: selected.checkedKg
-        ? `가방을 더 부쳐도 총 ${selected.checkedKg} kg 이내라면 무게 초과 요금이 없어요. 초과분은 온라인에서 5 kg당 10,000원에 사전 구매할 수 있어요.`
-        : "무료 위탁이 없는 운임이에요. 온라인에서 최초 15 kg은 15,000원, 이후 추가 5 kg은 10,000원이에요.",
-      weight: `무료·구매 허용량을 넘으면 공항에서 초과 1 kg당 3,000원이에요. 가방 하나는 최대 32 kg까지 맡길 수 있어요.`,
-      size: "가방 하나의 세 변 합은 158 cm 이내여야 해요. 더 큰 가방은 일반 위탁 기준을 초과하므로 특수 수하물 접수가 가능한지 제주항공에 문의하세요.",
-      both: "가방 크기가 158 cm를 넘으면 초과 무게를 결제해도 일반 위탁이 가능해지지 않아요. 가방을 바꾸거나 특수 수하물로 접수할 수 있는지 먼저 확인하세요.",
-      purchase: "제주항공 앱·웹의 마이페이지 → 예약 조회 → 부가서비스 구매에서 출발 24시간 전까지 사전 수하물을 구매하세요. 공항에선 위탁 카운터에서 결제할 수 있어요.",
-      links: [{ href: jejuFees, label: "제주항공 요금표" }, { href: jejuPurchase, label: "제주항공 사전 구매" }],
+        ? `가방을 더 부쳐도 총 ${selected.checkedKg} kg 이내라면 무게 초과 요금이 없어요. 초과분은 온라인에서 ${online.extraKg} kg당 ${won(online.extraPrice)}에 사전 구매할 수 있어요.`
+        : `무료 위탁이 없는 운임이에요. 온라인에서 최초 ${online.firstKg} kg은 ${won(online.firstPrice)}, 이후 추가 ${online.extraKg} kg은 ${won(online.extraPrice)}이에요.`,
+      weight: `무료·구매 허용량을 넘으면 공항에서 초과 1 kg당 ${won(airportPerKg)}이에요. 가방 하나는 최대 ${maxKg} kg까지 맡길 수 있어요.`,
+      size: `가방 하나의 세 변 합은 ${sumCm} cm 이내여야 해요. 더 큰 가방은 일반 위탁 기준을 초과하므로 특수 수하물 접수가 가능한지 제주항공에 문의하세요.`,
+      both: `가방 크기가 ${sumCm} cm를 넘으면 초과 무게를 결제해도 일반 위탁이 가능해지지 않아요. 가방을 바꾸거나 특수 수하물로 접수할 수 있는지 먼저 확인하세요.`,
+      purchase: `제주항공 앱·웹의 마이페이지 → 예약 조회 → 부가서비스 구매에서 출발 ${online.hoursBefore}시간 전까지 사전 수하물을 구매하세요. 공항에선 위탁 카운터에서 결제할 수 있어요.`,
+      links: [{ href: jejuAir.sources.fees, label: "제주항공 요금표" }, { href: jejuAir.sources.purchase, label: "제주항공 사전 구매" }],
     };
   }
   if (isAirFranceLisbon(flight)) {
-    const selected = airFranceFares.find(([id]) => id === fare);
+    const selected = airFranceFares.find(({ id }) => id === fare);
     if (!selected) return null;
-    const hasFree = fare === "standard" || fare === "flex";
+    const free = selected.checkedPieces, perBag = airFrance.checkedPerBagKg;
+    const { maxSumCm, onlineHoursBefore } = airFrance.fees;
     return {
-      fareLabel: selected[1],
-      extra: `${hasFree ? "무료 1개를 넘는 두 번째 가방부터" : "무료 위탁이 없어 첫 가방부터"} 추가 수하물 구매가 필요해요. 일반석 추가 가방은 1개당 23 kg·세 변 합 158 cm 이내가 기준이에요. 금액은 예약 관리에서 확인할 수 있어요.`,
-      weight: "23 kg을 넘고 32 kg 이하면 여정별 무게 초과 요금을 공항 카운터에서 결제해요. 32 kg을 넘는 가방은 짐을 나누거나 항공 화물 운송을 확인하세요.",
-      size: "세 변 합이 158 cm를 넘고 300 cm 이하면 공항 대형 수하물 카운터에서 여정별 요금을 내고 맡겨요. 300 cm 초과는 항공 화물 안내를 확인하세요.",
+      fareLabel: selected.label,
+      extra: `${free ? `무료 ${free}개를 넘는 ${free === 1 ? "두 번째 " : ""}가방부터` : "무료 위탁이 없어 첫 가방부터"} 추가 수하물 구매가 필요해요. 일반석 추가 가방은 1개당 ${perBag} kg·세 변 합 ${sumCm} cm 이내가 기준이에요. 금액은 예약 관리에서 확인할 수 있어요.`,
+      weight: `${perBag} kg을 넘고 ${maxKg} kg 이하면 여정별 무게 초과 요금을 공항 카운터에서 결제해요. ${maxKg} kg을 넘는 가방은 짐을 나누거나 항공 화물 운송을 확인하세요.`,
+      size: `세 변 합이 ${sumCm} cm를 넘고 ${maxSumCm} cm 이하면 공항 대형 수하물 카운터에서 여정별 요금을 내고 맡겨요. ${maxSumCm} cm 초과는 항공 화물 안내를 확인하세요.`,
       both: "무게와 크기가 모두 초과하면 공항에서 두 항목의 적용 요금과 접수 가능 여부를 확인하세요.",
-      purchase: "추가 가방은 에어프랑스 예약 관리에서 출발 30시간 전까지 구매할 수 있어요. 무게·크기 초과는 공항에서 처리해요.",
-      links: [{ href: afFees, label: "에어프랑스 초과·구매 안내" }],
+      purchase: `추가 가방은 에어프랑스 예약 관리에서 출발 ${onlineHoursBefore}시간 전까지 구매할 수 있어요. 무게·크기 초과는 공항에서 처리해요.`,
+      links: [{ href: airFrance.sources.fees, label: "에어프랑스 초과·구매 안내" }],
     };
   }
   if (!isKoreanAirFlight(flight)) return null;
@@ -60,31 +59,33 @@ function guideFor(flight: Flight, fare: string): Guide | null {
     return {
       fareLabel: selected.label,
       extra: `가방을 더 부쳐도 ${allowance.checked?.allowance}라면 무게 초과 요금이 없어요. 국내선은 가방들의 총무게를 기준으로 확인해요.`,
-      weight: "공항에서 무료 허용량을 초과한 1 kg당 2,000원이 부과돼요.",
-      size: "무료 위탁 규격은 가방당 세 변 합 158 cm 이내예요. 더 큰 짐은 출발 전에 대한항공에 위탁 가능 여부와 요금을 확인하세요.",
+      weight: `공항에서 무료 허용량을 초과한 1 kg당 ${won(koreanAir.fees.domesticPerKg)}이 부과돼요.`,
+      size: `무료 위탁 규격은 가방당 세 변 합 ${sumCm} cm 이내예요. 더 큰 짐은 출발 전에 대한항공에 위탁 가능 여부와 요금을 확인하세요.`,
       both: "초과 무게 요금과 별도로 큰 가방이 실릴 수 있는지 출발 전에 확인하세요.",
       purchase: "공항 대한항공 카운터에서 가방을 부칠 때 초과분을 결제하세요.",
-      links: [{ href: "https://www.koreanair.com/contents/footer/terms-and-policies/service-fee/dom", label: "대한항공 국내선 요금표" }],
+      links: [{ href: koreanAir.sources.domesticFees, label: "대한항공 국내선 요금표" }],
     };
   }
 
   const parisEconomy = flight.departure.code === "ICN" && flight.arrival.code === "CDG" &&
     (fare === "saver" || fare === "economy");
-  const baseWeight = allowance.carryOn.count === 2 ? 32 : 23;
+  // Unknown regions have no checked rule; the per-bag weight is the same on every international route.
+  const baseWeight = koreanAir.checked.international[selected.id as keyof typeof koreanAir.checked.international].perBagKg;
+  const { secondBag, nextBag, heavy, large } = koreanAir.fees.parisEconomy;
   return {
     fareLabel: selected.label,
     extra: parisEconomy
-      ? "무료 1개를 넘으면 2번째 가방 130,000원, 3번째부터는 개당 200,000원이에요."
+      ? `무료 1개를 넘으면 2번째 가방 ${won(secondBag)}, 3번째부터는 개당 ${won(nextBag)}이에요.`
       : `${allowance.checked ? `무료 허용량(${allowance.checked.allowance})을 넘으면` : "전자항공권의 위탁 허용량을 넘으면"} 개수 초과 요금이 붙어요. 이 구간과 운임의 금액은 공식 요금표에서 확인하세요.`,
     weight: parisEconomy
-      ? "가방 하나가 24~32 kg이면 100,000원이에요. 32 kg을 넘으면 접수가 제한될 수 있으니 먼저 항공사에 확인하세요."
+      ? `가방 하나가 ${heavy.fromKg}~${heavy.toKg} kg이면 ${won(heavy.price)}이에요. ${heavy.toKg} kg을 넘으면 접수가 제한될 수 있으니 먼저 항공사에 확인하세요.`
       : `기본 운임의 가방당 ${baseWeight} kg을 넘으면 무게 초과 요금 대상이에요. 구매한 항공권의 허용량과 구간별 요금표를 확인하세요.`,
     size: parisEconomy
-      ? "가방 하나의 세 변 합이 159~203 cm이면 200,000원이에요. 203 cm를 넘는 일반 짐은 위탁할 수 없어요."
-      : "가방 하나의 세 변 합이 158 cm를 넘으면 크기 초과 요금이나 운송 제한이 적용될 수 있어요. 공식 요금표에서 확인하세요.",
+      ? `가방 하나의 세 변 합이 ${large.fromCm}~${large.toCm} cm이면 ${won(large.price)}이에요. ${large.toCm} cm를 넘는 일반 짐은 위탁할 수 없어요.`
+      : `가방 하나의 세 변 합이 ${sumCm} cm를 넘으면 크기 초과 요금이나 운송 제한이 적용될 수 있어요. 공식 요금표에서 확인하세요.`,
     both: "개수·무게·크기 초과 요금은 각각 적용돼요. 가방 하나가 여러 기준을 넘으면 해당 항목을 모두 확인하세요.",
     purchase: "대한항공 나의 여행 → 예약 상세 → 초과 수하물에서 추가 가방의 사전 구매 가능 여부를 확인하세요. 무게·크기 초과는 위탁 카운터에 문의하세요.",
-    links: [{ href: keFees, label: "대한항공 구간별 요금표·계산기" }, { href: kePurchase, label: "대한항공 사전 구매" }],
+    links: [{ href: koreanAir.sources.fees, label: "대한항공 구간별 요금표·계산기" }, { href: koreanAir.sources.purchase, label: "대한항공 사전 구매" }],
   };
 }
 

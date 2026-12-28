@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Flight } from "../lib/flight";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
+import { cabinSize, common, koreanAir, personalItemSize } from "../lib/airline-rules";
 import { limits } from "./journey-summary";
 
 type Segment = { id:string; flight:Flight; fare:string };
@@ -31,15 +32,15 @@ export function assess(segment:Segment, bags:Bag[], cabin:boolean) {
   if (max > 0 && total > max) notes.push(`합계 ${total} kg · ${round(total-max)} kg 초과`);
   let personalNote = '';
   if (cabin) {
-    const personal = rule.personalItem && list.find(({sides:[a,b,c]}) => a<=40 && b<=30 && c<=15);
+    const personal = rule.personalItem && list.find(({sides:[a,b,c]}) => a<=common.personalItemCm[0] && b<=common.personalItemCm[1] && c<=common.personalItemCm[2]);
     const main = list.filter(b => b !== personal);
-    if (!rule.count && main.length) notes.push("개인 소지품 1개만 포함 · 40 × 30 × 15 cm 이내");
+    if (!rule.count && main.length) notes.push(`개인 소지품 1개만 포함 · ${personalItemSize} 이내`);
     if (rule.count && main.length > rule.count) notes.push(`기내 가방 ${main.length-rule.count}개 초과` + (rule.personalItem ? " · 작은 소지품 1개만 별도 허용" : ""));
     if (rule.count) for (const b of main) {
       if (rule.eachCabin && +b.kg>rule.eachCabin && rule.count>1) notes.push(`가방 ${b.n} 개당 ${rule.eachCabin} kg 초과`);
       const [x,y,z] = b.sides;
-      if (isKoreanAirFlight(f) && sum(b.sides)<=115) continue;
-      if (x>55 || y>rule.width || z>rule.depth) notes.push(`가방 ${b.n} 크기 초과 · 55 × ${rule.width} × ${rule.depth} cm 기준`);
+      if (isKoreanAirFlight(f) && sum(b.sides)<=koreanAir.carryOn.sumCm) continue;
+      if (x>common.cabinHeightCm || y>rule.width || z>rule.depth) notes.push(`가방 ${b.n} 크기 초과 · ${cabinSize(rule)} 기준`);
     }
     if (personal && !notes.length) personalNote = `가방 ${personal.n}은 개인 소지품으로 계산`;
   } else {
@@ -47,10 +48,10 @@ export function assess(segment:Segment, bags:Bag[], cabin:boolean) {
     else if (list.length > rule.pieces) notes.push(`무료 개수보다 ${list.length-rule.pieces}개 초과`);
     for (const b of list) {
       const size = sum(b.sides);
-      const sizeLimit = rule.holdSize === undefined ? 158 : rule.holdSize;
+      const sizeLimit = rule.holdSize === undefined ? common.checkedSumCm : rule.holdSize;
       if (sizeLimit && size>sizeLimit) notes.push(`가방 ${b.n} 세 변 합 ${size} cm · ${round(size-sizeLimit!)} cm 초과`);
       if (+b.kg>rule.perBag && rule.pieces) notes.push(`가방 ${b.n} 무게 ${round(+b.kg-rule.perBag)} kg 초과`);
-      if (+b.kg>32) notes.push(`가방 ${b.n}은 32 kg 초과 · 접수 가능 여부 확인`);
+      if (+b.kg>common.checkedMaxKg) notes.push(`가방 ${b.n}은 ${common.checkedMaxKg} kg 초과 · 접수 가능 여부 확인`);
     }
   }
   const failed = notes.length>0;
