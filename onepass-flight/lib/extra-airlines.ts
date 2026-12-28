@@ -3,7 +3,7 @@ import { aeroK, airPremia, asiana, common, eastar, jejuAir, jinAir, trinity } fr
 
 export const twSource = trinity.sources.baggage;
 export const ljSource = jinAir.sources.domestic;
-const korean = (a:Airport) => a.icao?.startsWith("RK") || "GMP CJU PUS TAE CJJ KWJ USN ICN MWX RSU HIN KPO WJU KUV YNY".split(" ").includes(a.code);
+export const korean = (a:Airport) => a.icao?.startsWith("RK") || "GMP CJU PUS TAE CJJ KWJ USN ICN MWX RSU HIN KPO WJU KUV YNY".split(" ").includes(a.code);
 function checked(rule:{totalKg?:number;pieces?:number;perBagKg?:number;sumCm:number|null}) {
   return {total:rule.totalKg??Infinity,pieces:rule.pieces??Infinity,perBag:rule.perBagKg??Infinity,holdSize:rule.sumCm};
 }

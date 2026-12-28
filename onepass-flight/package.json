@@ -5,7 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node tests/journey.cjs && node tests/jeju-basic.cjs && node tests/seat-first.cjs && node tests/rules-data.cjs && node tests/baggage-api.cjs && node tests/check-rules.cjs",
+    "test": "node tests/journey.cjs && node tests/jeju-basic.cjs && node tests/seat-first.cjs && node tests/rules-data.cjs && node tests/baggage-api.cjs && node tests/check-rules.cjs && node tests/check-in.cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
