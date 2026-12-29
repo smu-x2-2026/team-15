@@ -1,3 +1,4 @@
+import { airlineLabel } from "../lib/airline-name";
 import { OfficialStatus } from "./official-status";
 import { BookingLinks } from "./booking-links";
 import { useEffect, useState } from "react";
@@ -61,7 +62,7 @@ export function Upcoming({next,now,uncertain,href,simulated}:Props) {
         <p className="mt-1 break-words">{departure.name} → {arrival.name}</p>
         <p className="mt-2 flex flex-wrap gap-x-3 font-bold tabular-nums">
           <span>{change ? <>{dep && <span className="font-normal">기존 {dep} · </span>}{revisedClock(departure)?revisedClock(departure)+" 출발 예상":"변경 시각 확인 필요"}</> : dep ? dep+" 출발" : f.departureDate+" · 현지 시각 미제공"}</span>
-          <span>{f.airline} {f.number}</span>
+          <span>{airlineLabel(f)} {f.number}</span>
         </p>
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { airlineLabel } from "../lib/airline-name";
 import { useEffect, useRef, useState } from "react";
 import type { Airport, Flight } from "../lib/flight";
 import { departureInstant } from "../lib/check-in-time";
@@ -133,11 +134,11 @@ function Schedule({now,days,segments,demo,remove,nextFlight,saveJourney,editing,
           <span className="flex items-center gap-2 text-sm font-bold tabular-nums">
             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#e8f2f7] text-xs text-[#16405a]">{i+1}</span>
             {f.departureDate.slice(5).replace("-","월 ")}일
-            <span className="text-[#36566b] md:hidden">· {f.number} {f.airline}</span>
+            <span className="text-[#36566b] md:hidden">· {f.number} {airlineLabel(f)}</span>
           </span>
           <span className="hidden min-w-0 md:grid">
             <strong>{f.number}</strong>
-            <span className="truncate text-sm text-[#507082]">{f.airline || "항공사 미제공"}</span>
+            <span className="truncate text-sm text-[#507082]">{airlineLabel(f) || "항공사 미제공"}</span>
           </span>
           <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-5">
             <Stop airport={cancelled(f)?{...f.departure,revisedLocal:null,revisedUtc:null}:f.departure} fromDay={f.departureDate}/>

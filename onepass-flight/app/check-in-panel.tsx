@@ -1,3 +1,4 @@
+import { airlineLabel } from "../lib/airline-name";
 import type { Airport, Flight } from "../lib/flight";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { isKoreanAirport, localTimeBeforeDeparture, minutesBeforeDeparture } from "../lib/check-in-time";
@@ -98,7 +99,7 @@ export function CheckInPanel({ segments, className, offset = 0 }: {
 
           return <article key={id} className="rounded-xl border border-[#dfebf1] p-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h3 className="font-bold">구간 {offset + index + 1} · {flight.airline ?? "항공사 정보 미제공"} · {flight.number} · {flight.departure.code} → {flight.arrival.code}</h3>
+              <h3 className="font-bold">구간 {offset + index + 1} · {airlineLabel(flight) ?? "항공사 정보 미제공"} · {flight.number} · {flight.departure.code} → {flight.arrival.code}</h3>
               {rule && rule.closesCounter!==null && <span className="rounded-md bg-[#fff2e7] px-2 py-1 text-xs font-bold text-[#884318]">온라인 사전 체크인 선택</span>}
             </div>
             {rule ? <>

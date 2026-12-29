@@ -1,5 +1,6 @@
 "use client";
 
+import { airlineLabel } from "../lib/airline-name";
 import { useId } from "react";
 import { AirFranceBaggage } from "./air-france-baggage";
 import { JejuAirBaggage } from "./jeju-air-baggage";
@@ -21,7 +22,7 @@ export function BaggageCard({ flight, className, segment, fare }: {
 
   return (
     <section className={className} aria-labelledby={headingId}>
-      {segment !== undefined && <p className="mb-1 text-sm font-bold text-[#884318]">구간 {segment} · {flight.airline ?? "항공사 미제공"} · {flight.number}</p>}
+      {segment !== undefined && <p className="mb-1 text-sm font-bold text-[#884318]">구간 {segment} · {airlineLabel(flight) ?? "항공사 미제공"} · {flight.number}</p>}
       <h2 id={headingId} className="text-xl font-bold">{segment === undefined ? "수하물 규정" : `${flight.departure.code} → ${flight.arrival.code}`}</h2>
       {isJejuAirDomestic(flight) && flight.codeshare !== true ? <JejuAirBaggage fare={fare} /> :
         airFrance && flight.codeshare !== true ? <AirFranceBaggage fare={fare} /> : !koreanAir || flight.codeshare === true ? (
