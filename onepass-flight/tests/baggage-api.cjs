@@ -46,6 +46,11 @@ async function run() {
   assert.match((await trip("YP731", "ICN", "RKSI", "NRT", "RJAA", "lite")).summary.personalItem, /50 × 30 × 20/);
 
   // Without a seat the API lists them. Known airports need no ICAO code.
+  const jin = await trip("LJ6403", "GMP", "RKSS", "CJU", "RKPC", "economy");
+  assert.deepEqual([jin.rule.kg, jin.rule.total, jin.rule.holdSize], [12, 15, 203]);
+  assert.match(jin.summary.personalItem, /1개 추가 가능 · 40 × 30 × 15 cm/);
+  assert.equal((await trip("LJ6404", "CJU", "RKPC", "GMP", "RKSS", "economy")).rule.kg, 12);
+  assert.equal((await trip("LJ303", "GMP", "RKSS", "PUS", "RKPK", "economy")).rule.kg, 10);
   const seats = await ask({number: "7c 102", date: "2026-12-30", from: "cju", to: "gmp"});
   assert.deepEqual([seats.status, seats.seats.length, seats.rule], [200, 3, null]);
   assert.equal((await trip("BX8101", "GMP", "RKSS", "PUS", "RKPK", "")).status, 404);

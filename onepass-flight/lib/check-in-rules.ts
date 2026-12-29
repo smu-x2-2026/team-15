@@ -13,8 +13,9 @@ export type CheckInRule = {
 };
 
 // Minutes before departure, read on the airlines' own pages on 2026-12-28.
-// Jin Air, Air Busan and Air Seoul block automated reading, so they have no times here.
+// Jin Air domestic times were checked separately on 2026-12-29.
 const pages = {
+  LJ: [["https://www.jinair.com/ready/checkin", "진에어 웹·모바일 체크인 안내"]],
   "7C": [["https://www.jejuair.net/ko/linkService/fastProcedure/guide.do", "제주항공 국제선 탑승 수속"]],
   TW: [["https://www.trinityairways.com/app/serviceInfo/contents/1121", "트리니티항공 온라인 체크인 안내"],
     ["https://www.trinityairways.com/app/customerCenter/faq?priCategoryId=F0400", "트리니티항공 공항 수속 질문"]],
@@ -32,7 +33,7 @@ const vietnam = (a: Airport) => inRegion(a, /^VV/, "SGN HAN DAD CXR PQC DLI");
 
 export function lowCostCheckIn(flight: Flight): CheckInRule | null {
   const code = carrier(flight);
-  if (code !== "7C" && code !== "TW" && code !== "ZE" && code !== "RF" && code !== "YP") return null;
+  if (code !== "7C" && code !== "TW" && code !== "ZE" && code !== "RF" && code !== "YP" && code !== "LJ") return null;
   if (isJejuAirDomestic(flight)) return null;
   const { departure, arrival } = flight;
   const fromKorea = korean(departure);
@@ -44,6 +45,7 @@ export function lowCostCheckIn(flight: Flight): CheckInRule | null {
     ({ opens: null, closesOnline: null, closesCounter, note, links });
   const counter = "유아 동반이나 직원 확인이 필요한 승객은 공항 카운터를 이용하세요.";
 
+  if (code === "LJ") return domestic ? open(30, 30, "출발 30분 전까지 출발장에 입장하세요. " + counter) : null;
   if (code === "7C") {
     if (domestic) return open(30, 30, counter);
     const covered = listed(departure, "ICN GMP PUS HKD NRT FSZ NGO KIX MYJ HIJ OIT FUK OKA UKB");

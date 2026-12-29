@@ -1,6 +1,6 @@
 import { carrier, policy } from "../lib/extra-airlines";
 import { isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
-import { cabinTotalLabel, koreanCabinSize, trinityCabinSize } from "../lib/airline-rules";
+import { cabinTotalLabel, jinAir, koreanCabinSize, trinityCabinSize } from "../lib/airline-rules";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { checkedNote } from "../lib/baggage-source";
 import { BaggageCard } from "./baggage-card";
@@ -98,13 +98,14 @@ export function JourneySummary({segments,onSeat}: {
               {row.trinity ? <>
                 <p>{combined ? cabinTotalLabel(r.count, r.kg, true) : single.cabin}</p>
                 <p>가방당 {trinityCabinSize}</p>
-              </> : <p>기내 · {single.cabin} · {single.size}</p>}
+              </> : <p>{single.cabin} · {single.size}</p>}
               <p>{single.extra}</p>
               <p>무료 위탁 · {single.checked}{!single.noBag && " · "+single.checkedSize}</p>
             </>}
             <p className="text-sm text-[#476476]">{info.note}</p>
           </div> :
           <BaggageCard flight={row.flight} fare={row.fare} className="mb-4 rounded-xl bg-[#f7fafc] p-4 [&_h2]:hidden"/>}
+          {info?.source === jinAir.sources.domestic && <a className="mb-4 mr-3 inline-block text-sm underline" href={jinAir.sources.carryOn} target="_blank" rel="noreferrer">공식 기내 수하물 안내</a>}
           {info && <a className="mb-4 inline-block text-sm underline" href={info.source} target="_blank" rel="noreferrer">{info.sourceLabel}</a>}
           {r && <p className="mb-4 text-sm text-[#476476]">{checkedNote(row.flight)}</p>}
         </details>;
