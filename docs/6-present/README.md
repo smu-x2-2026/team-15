@@ -4,6 +4,7 @@
 | 자료 | 파일 |
 |---|---|
 | 최종 발표 PDF | [`15조_조조_최종점검.pdf`](15조_조조_최종점검.pdf) |
+| 45초 사용법 영상 | [`demo/onepass-check-howto-45s.mp4`](demo/onepass-check-howto-45s.mp4), README용 첫 화면 [`demo/onepass-check-howto-45s.jpg`](demo/onepass-check-howto-45s.jpg) |
 | 최종 시연 영상 | [`demo/onepass-check-demo.mp4`](demo/onepass-check-demo.mp4), README용 미리보기 [`demo/onepass-check-demo.gif`](demo/onepass-check-demo.gif) |
 | 최종본 HTML | [`15조_조조_OnePassCheck_최종본.html`](15조_조조_OnePassCheck_최종본.html) |
 
