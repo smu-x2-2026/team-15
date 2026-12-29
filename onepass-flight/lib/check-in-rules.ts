@@ -1,5 +1,5 @@
 import type { Airport, Flight } from "./flight";
-import { carrier, korean } from "./extra-airlines";
+import { carrier, korean, policy } from "./extra-airlines";
 import { isJejuAirDomestic } from "./baggage-rules";
 
 export type CheckInRule = {
@@ -24,6 +24,10 @@ const pages = {
     ["https://www.aerok.com/ko-KR/boarding/check-in-procedures/domestic-flights", "에어로케이 탑승 수속 안내"]],
   YP: [["https://www.airpremia.com/a/ko/checkin/online/webview/guide", "에어프레미아 온라인 체크인 안내"],
     ["https://www.airpremia.com/a/ko/support/checkin/info", "에어프레미아 탑승 수속 안내"]],
+  // The three below were read on 2026-12-29. Peach did not show its check-in page.
+  VJ: [["https://www.vietjetair.com/en/pages/to-have-a-good-flight-1791358224234/how-to-check-in-1685510691899", "비엣젯항공 체크인 안내"]],
+  VN: [["https://www.vietnamairlines.com/us/en/travel-information/check-in/online-check-in", "베트남항공 온라인 체크인 안내"]],
+  SQ: [["https://www.singaporeair.com/en_UK/gr/travel-info/check-in/", "싱가포르항공 체크인 안내"]],
 };
 
 const listed = (airport: Airport, codes: string) => codes.split(" ").includes(airport.code);
@@ -33,7 +37,7 @@ const vietnam = (a: Airport) => inRegion(a, /^VV/, "SGN HAN DAD CXR PQC DLI");
 
 export function lowCostCheckIn(flight: Flight): CheckInRule | null {
   const code = carrier(flight);
-  if (code !== "7C" && code !== "TW" && code !== "ZE" && code !== "RF" && code !== "YP" && code !== "LJ") return null;
+  if (code !== "7C" && code !== "TW" && code !== "ZE" && code !== "RF" && code !== "YP" && code !== "LJ" && code !== "VJ" && code !== "VN" && code !== "SQ") return null;
   if (isJejuAirDomestic(flight)) return null;
   const { departure, arrival } = flight;
   const fromKorea = korean(departure);
@@ -46,6 +50,16 @@ export function lowCostCheckIn(flight: Flight): CheckInRule | null {
   const counter = "유아 동반이나 직원 확인이 필요한 승객은 공항 카운터를 이용하세요.";
 
   if (code === "LJ") return domestic ? open(30, 30, "출발 30분 전까지 출발장에 입장하세요. " + counter) : null;
+  if (code === "VJ" || code === "VN" || code === "SQ") {
+    // Times were read for the same routes as the baggage rules.
+    if (!policy(flight)?.choices.length) return null;
+    if (code === "VN") return open(60, 50, counter);
+    if (code === "SQ") return { opens: 48 * 60, closesOnline: 90, closesCounter: null, links,
+      note: "공항 카운터 마감은 예약 내역에서 확인하세요." };
+    return airportOnly(60, "맡길 짐이 있으면 온라인 체크인이 안 돼요. " + (departure.code === "SGN"
+      ? "호찌민 출발 국제선은 온라인 체크인 후 탑승권을 A4 종이로 뽑아 가야 해요."
+      : "온라인 체크인 시간은 예약 내역에서 확인하세요."));
+  }
   if (code === "7C") {
     if (domestic) return open(30, 30, counter);
     const covered = listed(departure, "ICN GMP PUS HKD NRT FSZ NGO KIX MYJ HIJ OIT FUK OKA UKB");

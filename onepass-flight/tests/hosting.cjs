@@ -29,7 +29,8 @@ async function run() {
   const queries = [{}, {number: "7C102"}, {number: "XX100", date: "2027-02-01", from: "ICN", to: "NRT"},
     {number: "7C102", date: "2027-02-01", from: "CJU", to: "GMP", fare: "wrong"},
     {number: "KE81", date: "2027-02-01", from: "ICN", fromIcao: "RKSI", to: "JFK", toIcao: "KJFK", fare: "economy"},
-    {number: "YP101", date: "2027-02-01", from: "ICN", fromIcao: "RKSI", to: "LAX", toIcao: "KLAX"}];
+    {number: "YP101", date: "2027-02-01", from: "ICN", fromIcao: "RKSI", to: "LAX", toIcao: "KLAX"},
+    ...[["VJ861", "SGN", "eco"], ["VN417", "HAN", "economy"], ["SQ607", "SIN", "lite"], ["MM706", "KIX", "standard"]].map(([number, to, fare]) => ({number, date: "2027-02-01", from: "ICN", to, fare}))];
   for (const {legs} of examples) for (const {flight: f} of legs) for (const fare of ["", ...options(f).map(o => o.id)])
     queries.push({number: f.number, date: f.departureDate, from: f.departure.code, fromIcao: f.departure.icao, to: f.arrival.code, toIcao: f.arrival.icao, fare});
   const seen = new Set();

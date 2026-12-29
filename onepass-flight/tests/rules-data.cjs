@@ -14,7 +14,7 @@ const { examples } = require("../lib/examples");
 
 const dir = `${__dirname}/../data/airlines`;
 const files = fs.readdirSync(dir).sort();
-assert.deepEqual(files, ["7C.json", "AF.json", "FR.json", "KE.json", "LJ.json", "LO.json", "OZ.json", "RF.json", "TP.json", "TW.json", "U2.json", "YP.json", "ZE.json"]);
+assert.deepEqual(files, ["7C.json", "AF.json", "FR.json", "KE.json", "LJ.json", "LO.json", "MM.json", "OZ.json", "RF.json", "SQ.json", "TP.json", "TW.json", "U2.json", "VJ.json", "VN.json", "YP.json", "ZE.json"]);
 for (const file of files) {
   const rule = require(`${dir}/${file}`);
   assert.equal(`${rule.code}.json`, file);

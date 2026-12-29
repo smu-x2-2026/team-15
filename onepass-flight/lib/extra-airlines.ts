@@ -1,5 +1,5 @@
 import type { Airport, Flight } from "./flight";
-import { easyJet, ryanair, tap, lot, aeroK, airPremia, asiana, common, eastar, jejuAir, jinAir, trinity } from "./airline-rules";
+import { easyJet, ryanair, tap, lot, vietjet, vietnam, singapore, peach, aeroK, airPremia, asiana, common, eastar, jejuAir, jinAir, trinity } from "./airline-rules";
 
 const european = {U2:easyJet, FR:ryanair, TP:tap, LO:lot};
 const routes = {
@@ -30,6 +30,33 @@ function europeanPolicy(f:Flight, code:keyof typeof european) {
   };
 }
 
+// Read for nonstop flights between Korea and one country each. Other routes of these airlines get no answer.
+const asian = {VJ:vietjet, VN:vietnam, SQ:singapore, MM:peach};
+const abroad:Record<keyof typeof asian,{country:string;icao:RegExp;codes:string}> = {
+  VJ:{country:"베트남",icao:/^VV/,codes:"SGN HAN DAD CXR PQC HPH DLI"},
+  VN:{country:"베트남",icao:/^VV/,codes:"SGN HAN DAD CXR PQC HPH DLI"},
+  SQ:{country:"싱가포르",icao:/^WSSS$/,codes:"SIN"},
+  MM:{country:"일본",icao:/^RJ|^RO/,codes:"KIX NRT HND NGO FUK OKA CTS"},
+};
+type AsianFare = {id:string;label:string;cabinKg:number;checkedKg?:number;checkedPieces?:number;perBagKg?:number};
+type AsianCabin = {count:number;width:number;depth:number;height?:number;sumCm?:number;personalCm?:number[];separateWeights?:boolean};
+
+function asianPolicy(f:Flight, code:keyof typeof asian) {
+  const data = asian[code], {country,icao,codes} = abroad[code];
+  const other = korean(f.departure) ? f.arrival : korean(f.arrival) ? f.departure : null;
+  const covered = other && (other.icao ? icao.test(other.icao) : codes.split(" ").includes(other.code));
+  const fares:AsianFare[] = data.fares, {sumCm,...cabin}:AsianCabin = data.carryOn;
+  return {
+    name:data.name, source:data.sources.baggage, sourceLabel:"공식 수하물 안내",
+    region:"한국–"+country, choices:covered ? fares : [], note:data.note,
+    rule:(fare:string)=>{
+      const {cabinKg,checkedKg,checkedPieces,perBagKg} = fares.find(item=>item.id===fare)!;
+      return {...cabin, kg:cabinKg, personalItem:true, ...(sumCm && {sumOnlyCm:sumCm}),
+        total:checkedKg??Infinity, pieces:checkedPieces??Infinity, perBag:perBagKg??Infinity, holdSize:data.checked.sumCm};
+    },
+  };
+}
+
 export const twSource = trinity.sources.baggage;
 export const ljSource = jinAir.sources.domestic;
 export const korean = (a:Airport) => a.icao?.startsWith("RK") || "GMP CJU PUS TAE CJJ KWJ USN ICN MWX RSU HIN KPO WJU KUV YNY".split(" ").includes(a.code);
@@ -42,6 +69,10 @@ export function carrier(f:Flight) {
   if (/^(FR|RYR)\d/.test(f.number)) return "FR";
   if (/^(TP|TAP)\d/.test(f.number)) return "TP";
   if (/^(LO|LOT)\d/.test(f.number)) return "LO";
+  if (/^(VJ|VJC)\d/.test(f.number)) return "VJ";
+  if (/^(VN|HVN)\d/.test(f.number)) return "VN";
+  if (/^(SQ|SIA)\d/.test(f.number)) return "SQ";
+  if (/^(MM|APJ)\d/.test(f.number)) return "MM";
   if (/^(OZ|AAR)\d/.test(f.number) || /^(Asiana|아시아나)/i.test(name)) return "OZ";
   if (/^(LJ|JNA)\d/.test(f.number) || /^(Jin Air|JinAir|진에어)/i.test(name)) return "LJ";
   if (/^(TW|TWB)\d/.test(f.number) || /^(T.?way|Trinity Airways|티웨이|트리니티)/i.test(name)) return "TW";
@@ -54,6 +85,7 @@ export function policy(f:Flight) {
   const code = carrier(f);
   if (!code) return;
   if (code==="FR" || code==="U2" || code==="TP" || code==="LO") return europeanPolicy(f,code);
+  if (code==="VJ" || code==="VN" || code==="SQ" || code==="MM") return asianPolicy(f,code);
   const domestic = korean(f.departure) && korean(f.arrival);
   const other = korean(f.departure) ? f.arrival : korean(f.arrival) ? f.departure : null;
   const airport = other?.code ?? "";

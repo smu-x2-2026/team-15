@@ -20,6 +20,16 @@ const timeZones: Record<string, string> = {
   NRT: "Asia/Tokyo",
   HND: "Asia/Tokyo",
   KIX: "Asia/Tokyo",
+  NGO: "Asia/Tokyo",
+  FUK: "Asia/Tokyo",
+  OKA: "Asia/Tokyo",
+  CTS: "Asia/Tokyo",
+  SGN: "Asia/Ho_Chi_Minh",
+  HAN: "Asia/Ho_Chi_Minh",
+  DAD: "Asia/Ho_Chi_Minh",
+  CXR: "Asia/Ho_Chi_Minh",
+  PQC: "Asia/Ho_Chi_Minh",
+  SIN: "Asia/Singapore",
 };
 
 export function isKoreanAirport(airport: Airport) {

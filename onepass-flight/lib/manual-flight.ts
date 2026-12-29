@@ -18,6 +18,7 @@ const airlines:Record<string,string>={
   KE:"대한항공", OZ:"아시아나항공", "7C":"제주항공", TW:"TW", LJ:"진에어", ZE:"이스타항공", RF:"에어로케이", YP:"에어프레미아", BX:"에어부산", RS:"에어서울", AF:"Air France",
   BA:"British Airways", TP:"TAP Air Portugal", LO:"LOT Polish Airlines",
   U2:"easyJet", FR:"Ryanair",
+  VJ:"비엣젯항공", VN:"베트남항공", SQ:"싱가포르항공", MM:"피치항공",
 };
 export const suggestedAirline=(number:string)=>airlines[number.replace(/\s/g,"").toUpperCase().slice(0,2)]??"";
 export const airportList=Array.from(airports.values());

@@ -1,6 +1,10 @@
-import { easyJet, ryanair, tap, lot } from "./airline-rules";
+import { easyJet, ryanair, tap, lot, vietjet, vietnam, singapore, peach } from "./airline-rules";
 export type Ticket = { number:string; date:string; fare:string };
 const brands: Record<string, [string,string,RegExp][]> = {
+  VJ:vietjet.fares.map(f=>[f.id,f.label,new RegExp("\\b"+f.label.toUpperCase()+"\\b")]),
+  VN:vietnam.fares.map(f=>[f.id,f.label,/ECONOMY|일반석|이코노미/]),
+  SQ:singapore.fares.map(f=>[f.id,f.label,new RegExp("\\b"+f.id.toUpperCase()+"\\b")]),
+  MM:peach.fares.map(f=>[f.id,f.label,f.id==="standard" ? /\bSTANDARD\b(?!\s*PLUS)/ : new RegExp("\\b"+f.label.toUpperCase().replace(" ","\\s*")+"\\b")]),
   U2:easyJet.fares.map(f=>[f.id,f.label,/\bSTANDARD\b|스탠다드/]),
   FR:ryanair.fares.map(f=>[f.id,f.label,new RegExp("\\b"+f.label+"\\b")]),
   TP:tap.fares.map(f=>[f.id,f.label,new RegExp("\\b"+f.label+"\\b")]),
@@ -15,7 +19,7 @@ const brands: Record<string, [string,string,RegExp][]> = {
   RF:[["standard","Standard",/\bSTANDARD\b|스탠다드/],["basic-lite","Basic Lite",/BASIC\s*LITE|베이직\s*라이트/],["ultra-lite","Ultra Lite",/ULTRA\s*LITE|울트라\s*라이트/]],
   YP:[["lite","이코노미 Lite",/\bLITE\b|라이트/],["standard","이코노미 Standard",/\bSTANDARD\b|스탠다드/],["flex","이코노미 Flex",/\bFLEX\b|플렉스/],["wide","와이드 프리미엄",/WIDE\s*PREMIUM|와이드\s*프리미엄/]],
 };
-const prefixes:Record<string,string>={KAL:"KE",AFR:"AF",JJA:"7C",AAR:"OZ",JNA:"LJ",TWB:"TW",ESR:"ZE",EOK:"RF",APZ:"YP",RYR:"FR",EZY:"U2",EJU:"U2",EZS:"U2",TAP:"TP",LOT:"LO"};
+const prefixes:Record<string,string>={KAL:"KE",AFR:"AF",JJA:"7C",AAR:"OZ",JNA:"LJ",TWB:"TW",ESR:"ZE",EOK:"RF",APZ:"YP",RYR:"FR",EZY:"U2",EJU:"U2",EZS:"U2",TAP:"TP",LOT:"LO",VJC:"VJ",HVN:"VN",SIA:"SQ",APJ:"MM"};
 export function airlineCode(number:string) {
   const n=number.toUpperCase().replace(/\s/g,"");
   return prefixes[n.slice(0,3)]??n.slice(0,2);
@@ -24,6 +28,7 @@ export function fareChoices(number:string) { return brands[airlineCode(number)]?
 function readFare(number:string, block:string) {
   const code=airlineCode(number);
   if (code==="FR" && /FAMILY\s*PLUS|FLEXI\s*PLUS|VALUE\s*PLUS/.test(block)) return "";
+  if ((code==="VN" || code==="SQ") && /PREMIUM|BUSINESS|비즈니스|프리미엄/.test(block)) return "";
   if (code==="AF" && /PREMIUM|BUSINESS|비즈니스|프리미엄/.test(block)) return "";
   if (code==="KE" && /세이버\s*제외/.test(block)) return "economy";
   const candidates=fareChoices(number).filter(([, ,pattern])=>pattern.test(block));
@@ -58,7 +63,7 @@ export function parseTicket(raw:string):Ticket[] {
   const anchors:{i:number;number:string}[]=[];
   lines.forEach((line,i)=>{
     if (/(?:\bPNR\b|BOOKING REF|예약\s*번호|RESERVATION CODE|TICKET NUMBER|항공권 번호)/.test(line) && !/FLIGHT|항공편|편명/.test(line)) return;
-    const pattern=/(?:^|[^A-Z0-9])(?:(KAL|AFR|TWB|JNA|JJA|AAR|ESR|EOK|APZ|KE|AF|7C|LJ|TW|OZ|ZE|RF|YP|BX)|(?:항공편명?|편명|FLIGHT(?: NO\.?| NUMBER)?)\s*[:#]?\s*([A-Z][A-Z0-9]|\d[A-Z]))[ -]?(\d{1,4}[A-Z]?)(?![A-Z0-9])/g;
+    const pattern=/(?:^|[^A-Z0-9])(?:(KAL|AFR|TWB|JNA|JJA|AAR|ESR|EOK|APZ|KE|AF|7C|LJ|TW|OZ|ZE|RF|YP|BX|VJ|VN|SQ|MM)|(?:항공편명?|편명|FLIGHT(?: NO\.?| NUMBER)?)\s*[:#]?\s*([A-Z][A-Z0-9]|\d[A-Z]))[ -]?(\d{1,4}[A-Z]?)(?![A-Z0-9])/g;
     for(const m of line.matchAll(pattern)) {
       const airline=m[1]??m[2];
       if (m[3].match(/^20\d\d$/) && /^[./-]\d/.test(line.slice(m.index!+m[0].length))) continue;

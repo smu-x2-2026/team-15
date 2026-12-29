@@ -1,0 +1,20 @@
+{
+  "code": "MM",
+  "name": "피치항공",
+  "scope": "한국–일본 직항",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-29",
+  "sources": {
+    "baggage": "https://www.flypeach.com/en/lm/ai/airports/baggage/carry_on_bag",
+    "checked": "https://www.flypeach.com/en/lm/ai/airports/baggage/checked_in_bag",
+    "fares": "https://www.flypeach.com/en/lm/fares/fare_type"
+  },
+  "carryOn": { "count": 1, "sumCm": 115, "width": 40, "depth": 20 },
+  "checked": { "sumCm": 203 },
+  "fares": [
+    { "id": "minimum", "label": "Minimum", "cabinKg": 7, "checkedPieces": 0, "perBagKg": 20 },
+    { "id": "standard", "label": "Standard", "cabinKg": 7, "checkedPieces": 1, "perBagKg": 20 },
+    { "id": "standard-plus", "label": "Standard Plus", "cabinKg": 7, "checkedPieces": 1, "perBagKg": 20 }
+  ],
+  "note": "기내 무게는 가방과 개인 소지품, 면세품을 합친 값이에요. 피치는 개인 소지품 크기를 따로 정하지 않아 이 앱은 40 × 30 × 15 cm로 안전하게 계산해요."
+}
