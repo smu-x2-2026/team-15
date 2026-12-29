@@ -8,6 +8,22 @@
 
 ## 시연 영상
 
+### 45초로 보는 사용법
+
+[![사용법 영상 열기: 출발 전, 마지막 날 밤, 공항에서 OnePass Check를 쓰는 방법](docs/6-present/demo/onepass-check-howto-45s.jpg)](docs/6-present/demo/onepass-check-howto-45s.mp4)
+
+**[사용법 영상 보기 (45초, 소리 있음, 한국어 자막)](docs/6-present/demo/onepass-check-howto-45s.mp4)** · 영상이 열리지 않으면 `Download raw file`을 누릅니다.
+
+| 언제 | 따라 하는 방법 |
+|---|---|
+| 1. 출발 전 | 편명·출발일·좌석을 넣고 `수하물 비교`를 본 뒤, `링크 복사`로 휴대폰에 옮겨 `여정 저장`을 누른다 |
+| 2. 마지막 날 밤 | 휴대폰에서 다음 항공편과 온라인 체크인 마감 시각을 확인한다 |
+| 3. 공항 | `내 가방으로 확인하기`에 무게를 넣어 17kg은 2kg 초과, 15kg은 가능인지 확인한다 |
+
+실제 앱 화면을 촬영해 편집한 예시 여행입니다. 여행 날짜에 맞춰 시계를 바꿨고, 항공편 조회는 실시간이 아니라 준비한 예시 응답입니다. 인물 사진은 AI로 만든 가상 인물이고 가방 무게도 예시입니다.
+
+### 기능별로 자세히 보기
+
 [![시연 영상 미리보기: 내 가방이 구간마다 기준에 맞는지 확인하는 장면](docs/6-present/demo/onepass-check-demo.gif)](docs/6-present/demo/onepass-check-demo.mp4)
 
 **[전체 영상 보기 (약 2분, 소리 없음, 한국어 자막)](docs/6-present/demo/onepass-check-demo.mp4)** · 영상이 열리지 않으면 `Download raw file`을 누릅니다.
@@ -35,7 +51,8 @@
 - 첫 화면(Day1, AI 앱 빌더): [예약번호로 조회하던 첫 화면](https://daboyeo.oqoq.ai/v/cqRzvNRw)
 - 배포 URL: [원패스 체크 실행](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/)
 - 항공권 없이 체험하기 → 예시 여행 체험하기 → 제주 왕복 → 수하물 비교
-- 시연 영상: [`onepass-check-demo.mp4`](docs/6-present/demo/onepass-check-demo.mp4)
+- 45초 사용법 영상: [`onepass-check-howto-45s.mp4`](docs/6-present/demo/onepass-check-howto-45s.mp4)
+- 자세한 시연 영상: [`onepass-check-demo.mp4`](docs/6-present/demo/onepass-check-demo.mp4)
 - 최종 발표자료: [`15조_조조_최종점검.pdf`](docs/6-present/15조_조조_최종점검.pdf)
 - 설치 없이 여는 최종본 HTML: [`15조_조조_OnePassCheck_최종본.html`](docs/6-present/15조_조조_OnePassCheck_최종본.html) (`Download raw file`로 받아 더블클릭. 실시간 조회는 되지 않음)
 - 이전 디자인 자료: [중간 발표 PDF·영상·HTML](docs/6-present/README.md)
