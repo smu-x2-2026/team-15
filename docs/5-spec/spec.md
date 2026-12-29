@@ -4,7 +4,7 @@
 
 ## 현재 앱과 팀 저장소
 
-2026-12-28에 실행 앱의 소스를 팀 저장소 `onepass-flight/`로 옮겼다. 공개 중인 [웹사이트](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/?version=17)는 옮기기 전 버전이라 좌석을 먼저 입력하는 변경이 들어 있지 않다. 아래 구현 상태는 `onepass-flight/` 코드를 기준으로 한다.
+2026-12-28에 실행 앱의 소스를 팀 저장소 `onepass-flight/`로 옮겼다. 공개 중인 [웹사이트](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/)는 2026-12-29에 `main`의 앱으로 다시 배포했다. 저장소와 자동으로 맞춰지지 않으므로 그 뒤의 변경은 다시 배포해야 보인다. 아래 구현 상태는 `onepass-flight/` 코드를 기준으로 한다.
 
 | 화면 | 현재 동작 | 확인 기준 |
 |---|---|---|
