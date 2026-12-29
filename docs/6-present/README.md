@@ -4,6 +4,7 @@
 | 자료 | 파일 |
 |---|---|
 | 최종 발표 PDF | [`15조_조조_최종점검.pdf`](15조_조조_최종점검.pdf) |
+| 20초 시연 영상 | [`demo/onepass-check-live-demo-20s.mp4`](demo/onepass-check-live-demo-20s.mp4), README용 첫 화면 [`demo/onepass-check-live-demo-20s.jpg`](demo/onepass-check-live-demo-20s.jpg) |
 | 45초 사용법 영상 | [`demo/onepass-check-howto-45s.mp4`](demo/onepass-check-howto-45s.mp4), README용 첫 화면 [`demo/onepass-check-howto-45s.jpg`](demo/onepass-check-howto-45s.jpg) |
 | 20초 홍보 영상 | [`demo/onepass-check-promo-20s.mp4`](demo/onepass-check-promo-20s.mp4), README용 첫 화면 [`demo/onepass-check-promo-20s.jpg`](demo/onepass-check-promo-20s.jpg) |
 | README 기능별 화면 | [`demo/features/`](demo/features/) 움직이는 화면 6개 |

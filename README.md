@@ -8,7 +8,17 @@
 
 ## 시연 영상
 
-### 45초로 보는 사용법
+### 20초로 보는 실제 사용 화면
+
+[![시연 영상 열기: 공개 사이트에서 항공편을 등록하고 수하물까지 확인하는 화면](docs/6-present/demo/onepass-check-live-demo-20s.jpg)](docs/6-present/demo/onepass-check-live-demo-20s.mp4)
+
+**[시연 영상 보기 (20초, 소리 있음, 한국어 자막)](docs/6-present/demo/onepass-check-live-demo-20s.mp4)** · 영상이 열리지 않으면 `Download raw file`을 누릅니다.
+
+항공편 등록 → 내 일정 → 온라인 체크인 → 수하물 비교 → 내 가방 확인 → 저장·공유를 한 번에 이어서 보여 줍니다.
+
+공개 사이트를 브라우저에서 직접 조작해 녹화했습니다. 항공편 조회 결과는 실시간이 아니라 준비한 예시 응답이고, 재생 속도는 실제보다 약 3% 빠릅니다.
+
+### 사용 가이드 (45초)
 
 [![사용법 영상 열기: 출발 전, 마지막 날 밤, 공항에서 OnePass Check를 쓰는 방법](docs/6-present/demo/onepass-check-howto-45s.jpg)](docs/6-present/demo/onepass-check-howto-45s.mp4)
 
@@ -80,7 +90,7 @@
 | 자료 | 바로가기 |
 |---|---|
 | 공개 사이트 | [OnePass Check 실행](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/) · 편명과 출발일로 실제 운항 정보를 조회할 수 있습니다. |
-| 시연 영상 | [45초 사용법](docs/6-present/demo/onepass-check-howto-45s.mp4) · [기능별 시연 약 2분](docs/6-present/demo/onepass-check-demo.mp4) |
+| 시연 영상 | [20초 실제 사용 화면](docs/6-present/demo/onepass-check-live-demo-20s.mp4) · [45초 사용 가이드](docs/6-present/demo/onepass-check-howto-45s.mp4) · [기능별 시연 약 2분](docs/6-present/demo/onepass-check-demo.mp4) |
 | 발표자료 | [최종 발표 PDF](docs/6-present/15조_조조_최종점검.pdf) · [중간 발표와 이전 시안](docs/6-present/README.md) |
 | 설치 없이 여는 HTML | [최종본 HTML](docs/6-present/15조_조조_OnePassCheck_최종본.html)에서 `Download raw file`을 눌러 내려받고 파일을 더블클릭합니다. 예시 여행과 직접 입력을 지원하며 실시간 조회는 공개 사이트에서 가능합니다. |
 | 수업 보드 | [기획서](https://daboyeo.oqoq.ai/v/pFYn62rc) · [발표자료](https://daboyeo.oqoq.ai/v/sEwDJ9Wh?f=f-mxzquykr46csdq) · [결과물](https://daboyeo.oqoq.ai/v/VK25rLzC) |
