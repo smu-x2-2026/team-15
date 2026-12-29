@@ -25,7 +25,7 @@ export function AirFranceBaggage({ fare }: { fare: string }) {
         </div>
       </dl>}
     </div>
-    <p className="mt-4 text-sm leading-relaxed text-[#395766]">파리 샤를드골–리스본 에어프랑스 운항 일반석 기준이에요. 예약 확인서에서 실제 포함량을 확인하세요.</p>
+    <p className="mt-4 text-sm leading-relaxed text-[#395766]">파리 샤를드골–리스본 에어프랑스 운항 일반석 기준이에요. {fare === "light" && "Light 운임의 무료 위탁 포함 여부는 항공권에서 다시 확인하세요. "}예약 확인서에서 실제 포함량을 확인하세요.</p>
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
       <a href={airFrance.sources.baggage} className="underline underline-offset-4" target="_blank" rel="noreferrer">공식 수하물 규정</a>
       <a href={airFrance.sources.fees} className="underline underline-offset-4" target="_blank" rel="noreferrer">추가 수하물 안내</a>

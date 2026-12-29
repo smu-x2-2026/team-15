@@ -5,7 +5,7 @@
   "verifiedAt": null,
   "aiCheckedAt": "2026-12-28",
   "sources": {
-    "baggage": "https://help.ryanair.com/hc/en-me/articles/12888036565521-Ryanair-s-Bag-Policy",
+    "baggage": "https://help.ryanair.com/hc/en-gb/articles/12888036565521-Ryanair-s-Bag-Policy",
     "fares": "https://help.ryanair.com/hc/en-gb/articles/12888555638161-What-are-Ryanair-s-fare-bundle-options"
   },
   "carryOn": {
@@ -46,5 +46,5 @@
       "checkedPieces": 1
     }
   ],
-  "note": "작은 가방은 좌석 아래에 넣어야 해요. Regular는 큰 기내 가방 1개, Plus는 위탁 가방 1개를 포함해요."
+  "note": "작은 가방은 앞좌석 아래에 넣어야 해요. 공식 안내에 작은 가방의 별도 무게 한도는 없어요. Regular는 큰 기내 가방 1개, Plus는 위탁 가방 1개를 포함해요."
 }

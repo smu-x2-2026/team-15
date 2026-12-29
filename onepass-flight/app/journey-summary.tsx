@@ -1,6 +1,6 @@
 import { carrier, policy } from "../lib/extra-airlines";
-import { isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
-import { cabinTotalLabel, jinAir, koreanCabinSize, trinityCabinSize } from "../lib/airline-rules";
+import { isAirFranceLisbon, isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
+import { aeroK, cabinTotalLabel, eastar, jinAir, koreanCabinSize, tap, trinityCabinSize } from "../lib/airline-rules";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { checkedNote } from "../lib/baggage-source";
 import { BaggageCard } from "./baggage-card";
@@ -25,7 +25,7 @@ export function JourneySummary({segments,onSeat}: {
   const summary = rules.length === rows.length ? summarize(rules) : null;
   const koreanOnly = rows.every(row => isKoreanAirFlight(row.flight));
   const trinityOnly = rows.every(row => row.trinity);
-  const combinedTotal = rows.some(row => row.trinity || isJejuAirDomestic(row.flight) || isKoreanAirFlight(row.flight)) &&
+  const combinedTotal = rows.some(row => row.trinity || isJejuAirDomestic(row.flight) || isKoreanAirFlight(row.flight) || isAirFranceLisbon(row.flight)) &&
     rules.every(r => r.count && r.personalItem && !r.separateWeights && !r.unverifiedPersonal);
   const weightChecks = new Set(rows.flatMap(({rule, info}) =>
     rule?.separateWeights && rule.personalKg == null && info ? [info.name] : []
@@ -80,12 +80,16 @@ export function JourneySummary({segments,onSeat}: {
     <div className="divide-y divide-[#dbe7ee] border-y border-[#dbe7ee]">
       {rows.map(row=>{
         const r=row.rule, info=row.info, single=r && summarize([r]);
-        const combined = isJejuAirDomestic(row.flight) || ((row.trinity || isKoreanAirFlight(row.flight)) && r?.personalItem);
+        const combined = isJejuAirDomestic(row.flight) || ((row.trinity || isKoreanAirFlight(row.flight) || isAirFranceLisbon(row.flight)) && r?.personalItem && r.count);
+        const cabinSource = info?.source === eastar.sources.checked ? eastar.sources.carryOn
+          : info?.source === aeroK.sources.checked ? aeroK.sources.carryOn
+          : info?.source === jinAir.sources.domestic ? jinAir.sources.carryOn : null;
         return <details key={row.id} className="group">
           <summary className="grid cursor-pointer grid-cols-2 items-center gap-2 py-3 hover:bg-[#f5f9fb] sm:grid-cols-[1.35fr_1fr_1fr_auto]">
             <span className="col-span-2 grid text-sm sm:col-span-1"><b>{row.label}</b>{info?.name ?? row.flight.airline}</span>
-            <span className="grid text-sm text-[#17445e]">{combined ? "기내 수하물" : "기내"}<b>{!r ? "확인 필요"
+            <span className="grid text-sm text-[#17445e]">{combined || r?.personalGuidance || r?.personalSumCm ? "기내 수하물" : "기내"}<b>{!r ? "확인 필요"
               : combined ? cabinTotalLabel(r.count, r.kg, row.trinity)
+              : r.personalGuidance || r.personalSumCm ? single?.cabin
               : r.count ? `${r.count}개 · ${r.separateWeights?"":"합계 "}${r.kg} kg` : "개인 소지품만"}</b></span>
             <span className="grid text-sm text-[#884318]">무료 위탁<b>{single?.noBag ? "미포함" : single?.checked ?? "확인 필요"}</b></span>
             <span className="text-sm font-bold text-[#356785] group-open:hidden">상세 규정 ＋</span>
@@ -105,7 +109,8 @@ export function JourneySummary({segments,onSeat}: {
             <p className="text-sm text-[#476476]">{info.note}</p>
           </div> :
           <BaggageCard flight={row.flight} fare={row.fare} className="mb-4 rounded-xl bg-[#f7fafc] p-4 [&_h2]:hidden"/>}
-          {info?.source === jinAir.sources.domestic && <a className="mb-4 mr-3 inline-block text-sm underline" href={jinAir.sources.carryOn} target="_blank" rel="noreferrer">공식 기내 수하물 안내</a>}
+          {cabinSource && <a className="mb-4 mr-3 inline-block text-sm underline" href={cabinSource} target="_blank" rel="noreferrer">공식 기내 수하물 안내</a>}
+          {info?.source === tap.sources.baggage && <a className="mb-4 mr-3 inline-block text-sm underline" href={tap.sources.checked} target="_blank" rel="noreferrer">공식 위탁 수하물 안내</a>}
           {info && <a className="mb-4 inline-block text-sm underline" href={info.source} target="_blank" rel="noreferrer">{info.sourceLabel}</a>}
           {r && <p className="mb-4 text-sm text-[#476476]">{checkedNote(row.flight)}</p>}
         </details>;
