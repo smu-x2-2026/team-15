@@ -25,6 +25,16 @@ function stateOf(f:Flight, now:number, upcoming:boolean):DayState {
   return today && (today===f.departureDate || today===localDay(f.departure,at)) ? "today" : "";
 }
 
+// True when the next flight leaves from another airport within a day, so the traveler has to move between them.
+export function airportChange(prev:Flight, next:Flight) {
+  if (prev.arrival.code===next.departure.code) return false;
+  const gap = effectiveAt(next.departure) - effectiveAt(prev.arrival);
+  if (Number.isFinite(gap)) return gap < 86400000;
+  // Without exact times compare the calendar days instead.
+  const landed = prev.arrival.scheduledLocal?.trim().slice(0,10) || prev.departureDate;
+  return Date.parse(next.departureDate) - Date.parse(landed) <= 86400000;
+}
+
 // Marks only a trip in progress. Before the first day and after the last flight every row stays plain.
 export function tripDays(flights:Flight[], now:number, next?:Flight):DayState[] {
   const states = flights.map(f => now ? stateOf(f,now,f===next) : "");

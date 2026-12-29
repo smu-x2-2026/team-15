@@ -13,7 +13,7 @@ import { twSource, ljSource } from "../lib/extra-airlines";
 import { Library, TripControls } from "./trip-controls";
 import { prefix, openToken, savedTrips, flightId, snapshot, remember, storageKey, localPrefix, editPrefix, StaleTrip, type LocalTrip, type SavedTrip } from "./trip-data";
 import { BookingLinks } from "./booking-links";
-import { dayLabel, focusRow, tripDays, type DayState } from "../lib/trip-day";
+import { airportChange, dayLabel, focusRow, tripDays, type DayState } from "../lib/trip-day";
 import { FlightSearch, blank, type Row } from "./flight-search";
 import { JourneySummary } from "./journey-summary";
 import { useBaggage } from "./use-baggage";
@@ -116,16 +116,16 @@ function Schedule({now,days,segments,demo,remove,nextFlight,saveJourney,editing,
   const focus = focusRow(days);
   return <ol className="divide-y divide-[#dbe7ee]" aria-label="전체 항공 일정">
     {segments.map(({id,flight:f},i)=>{
-      const prev=segments[i-1]?.flight.arrival;
+      const prev=segments[i-1]?.flight;
       const open=expanded===id;
       const status=disruption(f)||(!demo && f.status && statusLabels[f.status]);
       const day=days[i];
       const marked=i===focus;
       const full=open||editing||marked||!!disruption(f);
       return <li key={id} data-travel-focus={marked||undefined}>
-        {prev && prev.code!==f.departure.code &&
+        {prev && airportChange(prev,f) &&
           <p className="rounded-lg bg-[#fff4e9] px-3 py-1.5 text-sm text-[#884318]">
-            이전 도착 공항({prev.code})과 다음 출발 공항({f.departure.code})이 달라요.
+            이전 도착 공항({prev.arrival.code})과 다음 출발 공항({f.departure.code})이 달라요.
           </p>}
         <div className={marked?"my-2 rounded-2xl border-2 border-[#dd742f] bg-[#fff6eb] p-1":day==="past"?"[&_button_*]:text-[#507082]!":undefined}>
         <button aria-expanded={open} type="button" onClick={()=>setExpanded(open?"":id)}

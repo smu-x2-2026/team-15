@@ -43,6 +43,9 @@ for (const [fare, expected] of [
   assert.equal(row.split("무료 위탁").length - 1, 1, row);
   assert.ok(row.includes("무료 위탁 " + expected), row);
   assert.ok(rows.some(line => line.includes("KE1013") && line.includes("총 20 kg 이내")));
-  if (fare === "basic") assert.ok(html.includes("무료 위탁 미포함 · 짐을 부치려면 추가 구매"));
+  if (fare === "basic") {
+    assert.ok(html.includes("위탁 수하물 유료"));
+    assert.ok(html.includes("2구간 중 1구간 포함") && html.includes("제주항공은 위탁 수하물이 유료예요."), "names the paid airline");
+  } else assert.ok(!html.includes("구간 포함") && !html.includes("유료"), "nothing to pay when every flight includes a bag");
 }
 console.log("PASS 7C102 Basic, Standard, BIZ LITE and KE1013");
