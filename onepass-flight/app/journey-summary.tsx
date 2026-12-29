@@ -1,3 +1,4 @@
+import { airlineLabel } from "../lib/airline-name";
 import { carrier, policy } from "../lib/extra-airlines";
 import { isAirFranceLisbon, isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
 import { aeroK, cabinTotalLabel, eastar, jinAir, koreanCabinSize, tap, trinityCabinSize } from "../lib/airline-rules";
@@ -32,7 +33,7 @@ export function JourneySummary({segments,onSeat}: {
   // When only some flights include a checked bag, show their shared limit and name the airlines that charge.
   const free = rows.filter(row => row.rule?.pieces && row.rule.total);
   const checked = summary && free.length ? summarize(free.flatMap(row => row.rule ? [row.rule] : [])) : summary;
-  const airline = (row:typeof rows[number]) => airlineSource(row.flight)?.name ?? row.info?.name ?? row.flight.airline ?? row.flight.number;
+  const airline = (row:typeof rows[number]) => airlineSource(row.flight)?.name ?? row.info?.name ?? airlineLabel(row.flight) ?? row.flight.number;
   const paid = [...new Set(rows.flatMap((row,i) => free.includes(row) ? []
     : [free.some(other => airline(other)===airline(row)) ? `${i+1}구간 ${airline(row)}` : airline(row)]))];
   const koreanOnly = rows.every(row => isKoreanAirFlight(row.flight));
@@ -53,7 +54,7 @@ export function JourneySummary({segments,onSeat}: {
     <p className="mt-1 text-sm text-[#476476]">1인 기준 · 입력한 항공편과 좌석의 기본 허용량이에요. 추가 구매와 회원 혜택은 제외했어요.</p>
     <div className="mt-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map(row => row.choices.length > 0 && <div key={row.id} className="grid content-start gap-1 text-sm font-bold text-[#36566b]">
-        {row.label} · {row.info?.name ?? row.flight.airline}
+        {row.label} · {row.info?.name ?? airlineLabel(row.flight)}
         <p className="text-base text-[#112d42]">{row.choices.find(o => o.id === row.fare)?.label ?? "좌석 정보가 없어요"}</p>
         {!row.fare && onSeat && <button type="button" className="justify-self-start underline underline-offset-4" onClick={() => onSeat(row.id)}>좌석 입력하기</button>}
       </div>)}
@@ -102,7 +103,7 @@ export function JourneySummary({segments,onSeat}: {
           : info?.source === jinAir.sources.domestic ? jinAir.sources.carryOn : null;
         return <details key={row.id} className="group">
           <summary className="grid cursor-pointer grid-cols-2 items-center gap-2 py-3 hover:bg-[#f5f9fb] sm:grid-cols-[1.35fr_1fr_1fr_auto]">
-            <span className="col-span-2 grid text-sm sm:col-span-1"><b>{row.label}</b>{info?.name ?? row.flight.airline}</span>
+            <span className="col-span-2 grid text-sm sm:col-span-1"><b>{row.label}</b>{info?.name ?? airlineLabel(row.flight)}</span>
             <span className="grid text-sm text-[#17445e]">{combined || r?.personalGuidance || r?.personalSumCm ? "기내 수하물" : "기내"}<b>{!r ? "확인 필요"
               : combined ? cabinTotalLabel(r.count, r.kg, row.trinity)
               : r.personalGuidance || r.personalSumCm ? single?.cabin
