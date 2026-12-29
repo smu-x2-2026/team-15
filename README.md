@@ -24,20 +24,37 @@
 
 ### 기능별로 자세히 보기
 
-[![시연 영상 미리보기: 내 가방이 구간마다 기준에 맞는지 확인하는 장면](docs/6-present/demo/onepass-check-demo.gif)](docs/6-present/demo/onepass-check-demo.mp4)
+누르지 않아도 화면이 움직입니다. 위 영상과 같은 예시 여행이고, 주황색 표시가 누르거나 볼 곳입니다.
 
-**[전체 영상 보기 (약 2분, 소리 없음, 한국어 자막)](docs/6-present/demo/onepass-check-demo.mp4)** · 영상이 열리지 않으면 `Download raw file`을 누릅니다.
+#### 1. 항공편 등록
+편명, 출발일, 좌석을 차례로 넣습니다. 항공편이 더 있으면 `항공편 추가`를 누르고, 다 넣으면 `내 여행 일정 보기`를 누릅니다.
 
-2026-12-29 `main`의 앱을 PC에서 실행해 자동으로 녹화했습니다. 항공편은 직접 입력과 예시 여행을 썼고, 실시간 조회 장면은 없습니다. 자막 윗줄은 지금 하는 일, 아랫줄은 이유와 볼 점이고, 주황색 테두리가 봐야 할 곳입니다.
+![1. 항공편 등록 화면: 누르는 순서와 결과](docs/6-present/demo/features/1-add-flights.webp)
 
-| 장면 | 볼 것 |
-|---|---|
-| 1. 항공편 등록 | 편명·날짜·좌석을 넣으면 일정이 나오고, 항공편을 누르면 체크인 시각이 나온다 |
-| 2. 예시 여행 | 항공권 없이 인천 → 파리 → 리스본 여행을 연다 |
-| 3. 수하물 비교 | 전체 구간에 통하는 기준과 구간별 규정을 비교한다 |
-| 4. 내 가방 확인 | 55 × 38 × 20cm 가방이 두 번째 구간에서 3cm 초과한다 |
-| 5. 저장과 공유 | 브라우저에 여행을 저장하고 공유 링크를 만든다 |
-| 6. 휴대폰 화면 | 여행 중에는 지금 탈 항공편으로 바로 이동하고, 누르면 체크인 시각이 나온다 |
+#### 2. 일정 한눈에 보기
+따로 산 항공편이 날짜 순서로 모입니다. `수하물 비교`를 누르면 짐 기준으로 넘어갑니다.
+
+![2. 일정 한눈에 보기 화면: 누르는 순서와 결과](docs/6-present/demo/features/2-itinerary.webp)
+
+#### 3. 온라인 체크인 확인
+저장한 여행의 다음 항공편과 체크인 시작·마감 시각이 보입니다. `제주항공 체크인`을 누르면 항공사 사이트로 이동합니다.
+
+![3. 온라인 체크인 확인 화면: 누르는 순서와 결과](docs/6-present/demo/features/3-check-in.webp)
+
+#### 4. 수하물 비교
+항공편마다 무료로 부칠 수 있는 무게가 나란히 보입니다. 이 예시는 갈 때 23kg, 올 때 15kg입니다.
+
+![4. 수하물 비교 화면: 누르는 순서와 결과](docs/6-present/demo/features/4-baggage.webp)
+
+#### 5. 내 가방으로 확인하기
+가방의 크기와 무게를 넣으면 항공편마다 가능한지 알려 줍니다. 17kg은 2kg 초과, 15kg은 가능입니다.
+
+![5. 내 가방으로 확인하기 화면: 누르는 순서와 결과](docs/6-present/demo/features/5-my-bag.webp)
+
+#### 6. 휴대폰으로 옮기고 저장
+`링크 복사`로 받은 주소를 휴대폰에서 열고 `여정 저장`을 누릅니다. 가입은 필요 없습니다.
+
+![6. 휴대폰으로 옮기고 저장 화면: 누르는 순서와 결과](docs/6-present/demo/features/6-save-to-phone.webp)
 
 ## 조원과 역할
 | GitHub 아이디 | 역할 | 맡은 기능 |
@@ -52,7 +69,6 @@
 - 배포 URL: [원패스 체크 실행](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/)
 - 항공권 없이 체험하기 → 예시 여행 체험하기 → 제주 왕복 → 수하물 비교
 - 45초 사용법 영상: [`onepass-check-howto-45s.mp4`](docs/6-present/demo/onepass-check-howto-45s.mp4)
-- 자세한 시연 영상: [`onepass-check-demo.mp4`](docs/6-present/demo/onepass-check-demo.mp4)
 - 최종 발표자료: [`15조_조조_최종점검.pdf`](docs/6-present/15조_조조_최종점검.pdf)
 - 설치 없이 여는 최종본 HTML: [`15조_조조_OnePassCheck_최종본.html`](docs/6-present/15조_조조_OnePassCheck_최종본.html) (`Download raw file`로 받아 더블클릭. 실시간 조회는 되지 않음)
 - 이전 디자인 자료: [중간 발표 PDF·영상·HTML](docs/6-present/README.md)
