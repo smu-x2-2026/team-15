@@ -2,10 +2,16 @@ import { carrier, policy } from "../lib/extra-airlines";
 import { isAirFranceLisbon, isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
 import { aeroK, cabinTotalLabel, eastar, jinAir, koreanCabinSize, tap, trinityCabinSize } from "../lib/airline-rules";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
-import { checkedNote } from "../lib/baggage-source";
+import { airlineSource, checkedNote } from "../lib/baggage-source";
 import { BaggageCard } from "./baggage-card";
 
 export { limits, options, seatFor, summarize } from "../lib/baggage-rules";
+
+// 은 follows a final consonant, 는 everything else.
+const topic = (word:string) => {
+  const code = word.charCodeAt(word.length-1)-0xac00;
+  return word + (code>=0 && code<11172 && code%28 ? "은" : "는");
+};
 
 export function JourneySummary({segments,onSeat}: {
   segments: Segment[]; onSeat?: (id:string) => void;
@@ -23,6 +29,12 @@ export function JourneySummary({segments,onSeat}: {
   });
   const rules = rows.flatMap(row => row.rule ? [row.rule] : []);
   const summary = rules.length === rows.length ? summarize(rules) : null;
+  // When only some flights include a checked bag, show their shared limit and name the airlines that charge.
+  const free = rows.filter(row => row.rule?.pieces && row.rule.total);
+  const checked = summary && free.length ? summarize(free.flatMap(row => row.rule ? [row.rule] : [])) : summary;
+  const airline = (row:typeof rows[number]) => airlineSource(row.flight)?.name ?? row.info?.name ?? row.flight.airline ?? row.flight.number;
+  const paid = [...new Set(rows.flatMap((row,i) => free.includes(row) ? []
+    : [free.some(other => airline(other)===airline(row)) ? `${i+1}구간 ${airline(row)}` : airline(row)]))];
   const koreanOnly = rows.every(row => isKoreanAirFlight(row.flight));
   const trinityOnly = rows.every(row => row.trinity);
   const combinedTotal = rows.some(row => row.trinity || isJejuAirDomestic(row.flight) || isKoreanAirFlight(row.flight) || isAirFranceLisbon(row.flight)) &&
@@ -48,7 +60,7 @@ export function JourneySummary({segments,onSeat}: {
     </div>
     <div aria-live="polite">
       {rules.some(r=>r.provisional) && <p className="mb-2 font-bold text-[#934218]">과거 약관 참고값 포함 · 실제 항공권을 확인하세요.</p>}
-      {summary ? <dl className="grid gap-3 sm:grid-cols-2">
+      {summary && checked ? <dl className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-[#eaf4fa] p-4 text-[#163f58]">
           <dt className="text-sm font-bold">기내 수하물</dt>
           <dd className="my-1 text-xl font-extrabold">{combinedTotal
@@ -64,9 +76,13 @@ export function JourneySummary({segments,onSeat}: {
           )}
         </div>
         <div className="rounded-2xl bg-[#fff2e7] p-4 text-[#833d14]">
-          <dt className="text-sm font-bold">무료 위탁 수하물</dt>
-          <dd className="my-1 text-xl font-extrabold">{summary.noBag && segments.length > 1 ? "모든 구간에 공통으로 포함된 짐은 없어요" : summary.checked}</dd>
-          <dd className="text-sm">{summary.noBag ? "위탁이 포함되지 않은 구간을 아래에서 확인하세요." : summary.checkedSize}</dd>
+          <dt className="text-sm font-bold">무료 위탁 수하물{free.length>0 && paid.length>0 && ` · ${rows.length}구간 중 ${free.length}구간 포함`}</dt>
+          <dd className="my-1 text-xl font-extrabold">{checked.checked}</dd>
+          <dd className="text-sm">{!checked.noBag ? checked.checkedSize
+            : `${segments.length > 1 ? "모든 구간에서 " : ""}위탁 수하물이 유료예요.`}</dd>
+          {free.length>0 && paid.length>0 && (
+            <dd className="mt-2 text-sm font-bold text-[#934218]">{topic(paid.join(" · "))} 위탁 수하물이 유료예요.</dd>
+          )}
         </div>
       </dl> : <p className="rounded-xl bg-[#eef5f8] p-4">{rows.some(row => row.issue) ? "확인하지 못한 구간이 있어 전체 기준을 계산할 수 없어요." : "모든 구간의 좌석을 입력하면 기내·위탁 허용량이 여기에 표시돼요."}</p>}
       {warnings.some(Boolean) ? <div className="mt-4">

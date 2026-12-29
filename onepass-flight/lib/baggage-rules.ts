@@ -94,7 +94,7 @@ export function summarize(rules: Limits[]) {
   ].filter(Boolean).join(" · ");
   const reasons = rules.map(r => {
     const notes: string[] = [];
-    if (!r.total || !r.pieces) notes.push("무료 위탁 미포함 · 짐을 부치려면 추가 구매");
+    if (!r.total || !r.pieces) notes.push("위탁 수하물 유료");
     else if (!noBag) {
       if (r.total < Infinity && rules.some(o => o.total > r.total)) notes.push(`위탁 총 ${r.total} kg 제한`);
       if (r.pieces < Infinity && rules.some(o => o.pieces > r.pieces || o.perBag > r.perBag))
