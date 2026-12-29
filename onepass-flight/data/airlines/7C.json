@@ -3,7 +3,7 @@
   "name": "제주항공",
   "scope": "국내선과 국제선",
   "verifiedAt": null,
-  "aiCheckedAt": "2026-12-28",
+  "aiCheckedAt": "2026-12-29",
   "sources": {
     "carryOn": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/cabinBaggage.do",
     "checked": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/trustBaggage.do",

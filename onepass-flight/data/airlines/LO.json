@@ -3,7 +3,7 @@
   "name": "LOT 폴란드항공",
   "scope": "바르셀로나–바르샤바 및 바르샤바–인천 일반석",
   "verifiedAt": null,
-  "aiCheckedAt": "2026-12-28",
+  "aiCheckedAt": "2026-12-29",
   "sources": {
     "baggage": "https://www.lot.com/lk/en/journey/baggage/short-haul-baggage",
     "longHaul": "https://www.lot.com/in/en/journey/baggage/long-haul-baggage",
