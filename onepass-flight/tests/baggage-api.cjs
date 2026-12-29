@@ -39,7 +39,7 @@ async function run() {
     assert.equal(answer.status, 200, args.join());
     assert.deepEqual([answer.rule.total, answer.rule.pieces, answer.rule.perBag], [total, pieces, perBag], args.join());
     assert.equal(answer.verifiedAt, null, "nobody has checked it by hand yet");
-    assert.equal(answer.aiCheckedAt, "2026-12-28");
+    assert.equal(answer.aiCheckedAt, "2026-12-29");
     assert.ok(answer.sources.length && answer.summary.cabin && answer.seat.label);
   }
   assert.equal((await trip("7C3101", "ICN", "RKSI", "GUM", "PGUM", "standard")).rule.holdSize, null);

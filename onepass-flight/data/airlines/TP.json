@@ -3,7 +3,7 @@
   "name": "TAP 포르투갈항공",
   "scope": "리스본–바르셀로나 등 유럽 노선 일반석",
   "verifiedAt": null,
-  "aiCheckedAt": "2026-12-28",
+  "aiCheckedAt": "2026-12-29",
   "sources": {
     "baggage": "https://www.flytap.com/en-co/information/baggage/hand-baggage",
     "checked": "https://www.flytap.com/en-gb/information/baggage/hold-baggage"

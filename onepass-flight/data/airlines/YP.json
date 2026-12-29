@@ -3,7 +3,7 @@
   "name": "에어프레미아",
   "scope": "국제선",
   "verifiedAt": null,
-  "aiCheckedAt": "2026-12-28",
+  "aiCheckedAt": "2026-12-29",
   "sources": { "baggage": "https://www.airpremia.com/a/ko/support/baggage/free-baggage" },
   "fares": [
     { "id": "lite", "label": "이코노미 Lite" },
