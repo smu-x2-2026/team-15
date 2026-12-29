@@ -1,6 +1,6 @@
 # OnePass Check 항공편 조회
 
-전체 앱 검토본입니다. [Claude 검토 안내](CLAUDE.md)에 기능별 코드 위치와 재현 순서가 있습니다. Node.js 24와 pnpm 11을 사용했습니다. 첫 실행은 pnpm install --frozen-lockfile 이후 pnpm dev로 진행하세요. 예시 여행은 키 없이 체험할 수 있습니다. pnpm test로 세 테스트를 실행합니다.
+전체 앱 검토본입니다. [Claude 검토 안내](CLAUDE.md)에 기능별 코드 위치와 재현 순서가 있습니다. Node.js 24와 pnpm 11을 사용했습니다. 첫 실행은 pnpm install --frozen-lockfile 이후 pnpm dev로 진행하세요. 예시 여행은 키 없이 체험할 수 있습니다. pnpm이 없으면 명령의 `pnpm`을 `npx --yes pnpm@11`로 바꿔 실행하세요. pnpm test로 테스트 12종을 실행합니다.
 
 기존 시안의 하늘 이미지, 주황색 도착지 지도, 수하물 카드와 하단 체크인 안내를 가져온 Next.js App Router 프로젝트입니다. 항공편명과 출발일로 한 편씩 조회한 뒤 구간을 추가하여 운임별 수하물을 비교합니다.
 
