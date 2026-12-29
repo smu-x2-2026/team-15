@@ -26,16 +26,13 @@
 ## 조원과 역할
 | GitHub 아이디 | 역할 | 맡은 기능 |
 |---|---|---|
-|  | 팀장·기획 |  |
-|  | 기획 |  |
-|  | UI |  |
-|  | 로직 |  |
-|  | 로직 |  |
+| [User-0ho](https://github.com/User-0ho) | 공동 팀장·기획, 데이터·로직 | 항공편 실시간 조회(API 연결), 항공사별 수하물 규정 데이터와 규정 API, AI 이중 점검, 발표자료, 사이트 배포 |
+| [Cho000000](https://github.com/Cho000000) | 공동 팀장·기획, UI/UX | 예약번호 대신 항공편명으로 조회하는 방향 제안, 화면 디자인(가방 크기 그림, 지금 탈 항공편 강조), 항공사별 안내 문구 보완, 사이트 배포 |
 
 > 실명·연락처는 적지 않습니다(GitHub 아이디만).
 
 ## 링크
-- 첫 화면(Day1, AI 앱 빌더):
+- 첫 화면(Day1, AI 앱 빌더): [예약번호로 조회하던 첫 화면](https://daboyeo.oqoq.ai/v/cqRzvNRw)
 - 배포 URL: [원패스 체크 실행](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/)
 - 항공권 없이 체험하기 → 예시 여행 체험하기 → 제주 왕복 → 수하물 비교
 - 시연 영상: [`onepass-check-demo.mp4`](docs/6-present/demo/onepass-check-demo.mp4)
