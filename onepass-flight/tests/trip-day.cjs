@@ -8,7 +8,7 @@ require.extensions[".ts"] = require.extensions[".tsx"] = (mod, path) => mod._com
   }}).outputText, path);
 const { renderToStaticMarkup } = require("react-dom/server");
 const { createElement } = require("react");
-const { tripDays, focusRow, dayLabel } = require("../lib/trip-day");
+const { tripDays, tripProgress, flown, focusRow, dayLabel } = require("../lib/trip-day");
 const { nextDeparture } = require("../lib/next-flight");
 const { simulateUpdate } = require("../lib/flight-updates");
 const { OfficialStatus } = require("../app/official-status");
@@ -72,6 +72,43 @@ assert.deepEqual(at([unknown, jeju[1]], "2027-02-15T12:00+09:00"), [",today", 1]
 const noArrival = {...jeju[0], arrival: {...jeju[0].arrival, scheduledLocal: null}};
 assert.deepEqual(at([noArrival, jeju[1]], "2027-02-12T20:00+09:00"), ["departed,", 0]);
 assert.deepEqual(at([noArrival, jeju[1]], "2027-02-13T01:00+09:00"), ["past,next", 1]);
+
+// The plane on the row follows real time across time zones.
+assert.deepEqual(["16:00", "16:10", "21:35"].map(time => flown(europe[5], Date.parse(`2027-04-30T${time}+02:00`))), [0, 0, 0.5]);
+assert.equal(flown(europe[5], Date.parse("2027-05-02T00:00Z")), 1);
+assert.equal(flown(noArrival, Date.now()), null);
+
+// The whole trip as one line: planned days are counted, and the fill follows real time.
+const progress = (flights, time) => {
+  const now = Date.parse(time);
+  const p = tripProgress(flights, now, nextDeparture([{legs: flights.map(flight => ({flight})), demo: true}], now).next?.flight);
+  return p && [p.phase, p.day, p.total, Math.round(p.at * 100)];
+};
+assert.deepEqual(progress(europe, "2026-12-29T14:00+09:00"), ["before", 0, 31, 0]);
+assert.deepEqual(progress(europe, "2027-04-01T08:00+09:00"), ["during", 1, 31, 0]);
+assert.deepEqual(progress(europe, "2027-04-16T11:00+01:00"), ["during", 16, 31, 51]);
+assert.deepEqual(progress(europe, "2027-04-30T07:30+02:00"), ["during", 30, 31, 97]);
+assert.deepEqual(progress(europe, "2027-05-01T09:59+09:00"), ["during", 31, 31, 100]);
+assert.deepEqual(progress(europe, "2027-05-01T10:00+09:00"), ["after", 31, 31, 100]);
+// Ten days move a tenth of the line a day, whatever dates are entered.
+const shift = (f, day) => ({...f, departureDate: day, departure: {...f.departure, scheduledLocal: day + "T09:00+09:00"}, arrival: {...f.arrival, scheduledLocal: day + "T10:00+09:00"}});
+const ten = [shift(jeju[0], "2027-07-01"), shift(jeju[1], "2027-07-10")];
+assert.deepEqual([2, 6, 10].map(d => progress(ten, `2027-07-${String(d).padStart(2, "0")}T09:00+09:00`)), [["during", 2, 10, 11], ["during", 6, 10, 55], ["during", 10, 10, 100]]);
+// The day changes at midnight where the traveler is.
+assert.equal(progress(europe, "2027-04-15T23:59+02:00")[1], 15);
+assert.equal(progress(jeju, "2027-02-13T00:00+09:00")[1], 2);
+// Flying west past midnight in Korea is still the same travel day.
+assert.deepEqual([tripProgress(portugal, Date.parse("2027-02-12T17:45+01:00"), portugal[1])].map(p => [p.day, p.total, p.today])[0], [1, 1, "2027-02-12"]);
+// A delayed return is not finished early, and a cancelled one asks to be checked.
+assert.equal(progress(change("delay"), "2027-02-15T19:00+09:00")[0], "during");
+assert.equal(progress([jeju[0], late], "2027-02-15T19:00+09:00")[0], "during");
+assert.equal(progress(change("cancel"), "2027-02-15T20:00+09:00")[0], "check");
+// One flight is not a trip span, and missing times are not guessed.
+assert.equal(progress([jeju[0]], "2027-02-12T09:30+09:00"), null);
+assert.equal(progress([unknown, jeju[1]], "2027-02-13T09:30+09:00"), null);
+const openEnd = [jeju[0], {...jeju[1], arrival: {...jeju[1].arrival, scheduledLocal: null}}];
+assert.equal(progress(openEnd, "2027-02-15T22:00+09:00")[0], "during");
+assert.equal(progress(openEnd, "2027-02-16T00:10+09:00")[0], "after");
 
 // A closed row hides the lookup link but keeps the shared-flight warning.
 const brief = flight => renderToStaticMarkup(createElement(OfficialStatus, {flight, demo: true, brief: true}));

@@ -15,11 +15,11 @@ export const blank = (key:number):Row => ({key,number:"",date:"",fare:""});
 
 function ManualFields({row,update}:{row:Row;update:(details:Details)=>void}) {
   const d=row.details??{};
-  const field="grid min-w-0 gap-1 text-sm font-bold text-[#36566b]";
-  const box="w-full min-w-0 rounded-lg border border-[#c6d9e4] bg-white p-2 text-base font-normal text-[#112d42]";
+  const field="grid min-w-0 gap-1 text-[13px] text-sub";
+  const box="w-full min-w-0 rounded-lg border border-edge bg-white p-2.5 text-base font-normal text-ink";
   const list="airports-"+row.key;
-  return <div className="mt-3 grid gap-3 rounded-xl bg-[#eef5f8] p-3 sm:grid-cols-2">
-    <p className="text-sm text-[#36566b] sm:col-span-2">항공권에 적힌 각 공항의 현지 시각을 입력하세요. 직접 등록한 내용은 항공사 조회 없이 일정에 들어가요.</p>
+  return <div className="mt-3 grid gap-3 rounded-xl bg-soft p-3 sm:grid-cols-2">
+    <p className="text-sm text-sub sm:col-span-2">항공권에 적힌 각 공항의 현지 시각을 입력하세요. 직접 등록한 내용은 항공사 조회 없이 일정에 들어가요.</p>
     <datalist id={list}>{airportList.map(a=><option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
     {(["from","to"] as const).map(k=><label key={k} className={field}>{k==="from"?"출발":"도착"} 공항 코드
       <input list={list} autoComplete="off" className={box} placeholder={k==="from"?"예: ICN":"예: CDG"} maxLength={3} value={d[k]??""}
@@ -177,66 +177,65 @@ export function FlightSearch({onFound,placeholder,onCancel,existing,rows,setRows
       if (!controller.signal.aborted) setPending(false);
     }
   }
-  return <form noValidate onSubmit={search} aria-busy={pending||reading} className="grid gap-3 rounded-[0_16px_16px_16px] bg-white p-4 sm:p-5">
-    {recovering && !replacing && <div role="status" className="rounded-xl bg-[#fff2e7] px-4 py-3 text-[#863711]">
+  const single=rows.length===1;
+  const box="grid min-w-0 gap-0.5 rounded-xl bg-soft px-4 py-2.5 text-[13px] text-sub focus-within:ring-2 focus-within:ring-navy";
+  const input="w-full min-w-0 bg-transparent text-base font-medium text-ink outline-none! placeholder:text-[#7d8b95]";
+  const option="py-2 text-sm font-medium text-navy hover:underline underline-offset-4";
+  const manualToggle=(row:Row)=>!manualOnly && <button type="button" className={option} onClick={()=>edit(row.key,{manual:!row.manual})}>
+    {row.manual?"항공편 조회로 돌아가기":"직접 입력"}
+  </button>;
+  const submitButton=<button className="min-h-12 w-full rounded-xl bg-navy px-6 font-medium text-white hover:bg-navy-dark disabled:opacity-60 lg:w-auto" disabled={pending||reading}>{pending ? "등록 중…" : replacing ? (rows[0].manual||rows[0].found?"수정 적용":"조회 후 수정 적용") : rows.every(r=>r.manual) ? "직접 등록하기" : rows.some(r=>r.manual) ? "조회 및 등록하기" : recovering && rows.every(r=>r.found) ? "등록하기" : recovering ? (rows.length===1?"다시 조회":"남은 항공편 다시 조회") : onCancel ? "구간 추가하기" : "내 여행 일정 보기"}</button>;
+  return <form noValidate onSubmit={search} aria-busy={pending||reading} className="grid gap-3">
+    {recovering && !replacing && <div role="status" className="rounded-xl bg-warm px-4 py-3 text-warn">
       <h3 className="font-bold">{existing.length>0?"일정에 "+existing.length+"개 등록 · ":""}확인 필요 {rows.filter(r=>r.retry).length}개</h3>
       <p className="mt-1 text-sm">아래 항공편만 수정해 다시 조회하거나 직접 입력하세요. 등록한 항공편만 저장·공유돼요.</p>
     </div>}
-    {!recovering && !replacing && !manualOnly && <div className="flex flex-wrap items-center gap-3 border-b border-[#dbe7ee] pb-3">
-      <label className="relative flex cursor-pointer items-center gap-2 rounded-xl border border-[#96b7c9] bg-[#f2f8fc] px-4 py-2.5 text-sm font-bold text-[#174860] hover:border-[#174860] focus-within:ring-2">
-        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5"/></svg>
-        {reading?"PDF 읽는 중…":"전자항공권 PDF 불러오기"}
-        <input className="absolute inset-0 h-full w-full cursor-pointer opacity-0" type="file" multiple accept=".pdf,application/pdf" disabled={reading||pending}
-          onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value="";void upload(files)}}/>
-      </label>
-      <div className="text-sm leading-5 text-[#476476]">
-        <p>여러 파일 선택 가능 · 텍스트 PDF만 지원</p>
-        <p>이 기기에서 읽고, 편명·출발일·노선·좌석만 전송해요.</p>
-      </div>
-    </div>}
-    <p role="status" className="rounded-xl bg-[#eef6fa] p-3 text-sm leading-6 text-[#244c63] empty:hidden">{report}</p>
-    {rows.map((row,i) => <fieldset disabled={pending||reading} key={row.key} className="min-w-0 border-b border-[#e1ebf0] pb-2">
-      <legend className="sr-only">{i+1}번째 항공편</legend>
-      <div className="grid items-center gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-        <label className="grid min-w-0 gap-1 rounded-xl border border-[#dbe7ee] bg-[#eff5f8] px-3 py-2 text-sm font-bold text-[#36566b]">
-          {rows.length > 1 && (i+1)+"구간 · "}항공편명
-          <input autoFocus={!recovering && !row.imported && (!!onCancel || row.key > 0)} className="min-w-0 py-1 text-base uppercase text-[#112d42]" placeholder={i ? "예: AF1124" : placeholder} value={row.number} onChange={e => edit(row.key,{number:e.target.value,fare:"",details:{...row.details,airline:""}})} maxLength={12} autoComplete="off" required />
+    <p role="status" className="rounded-xl bg-sky p-3 text-sm leading-6 text-sub empty:hidden">{report}</p>
+    {rows.map((row,i) => <fieldset disabled={pending||reading} key={row.key} className={"min-w-0 "+(single?"":"border-b border-line pb-2")}>
+      <legend className={single?"sr-only":"mb-1.5 text-sm font-medium"}>{i+1}번째 항공편</legend>
+      <div className={"grid grid-cols-2 items-stretch gap-2.5 "+(single?row.manual?"lg:grid-cols-[1fr_1fr_1.25fr]":"lg:grid-cols-[1fr_1fr_1.25fr_auto]":"sm:grid-cols-[1fr_1fr_1.25fr_auto]")}>
+        <label className={box+(single?" col-span-2 lg:col-span-1":" col-span-2 sm:col-span-1")}>
+          항공편명
+          <input autoFocus={!recovering && !row.imported && (!!onCancel || row.key > 0)} className={input+" uppercase placeholder:normal-case"} placeholder={i ? "예: AF1124" : placeholder} value={row.number} onChange={e => edit(row.key,{number:e.target.value,fare:"",details:{...row.details,airline:""}})} maxLength={12} autoComplete="off" required />
         </label>
-        <label className="grid min-w-0 gap-1 rounded-xl border border-[#dbe7ee] bg-[#eff5f8] px-3 py-2 text-sm font-bold text-[#36566b]">
+        <label className={box}>
           출발일
-          <input className="min-w-0 w-full py-1 text-base text-[#112d42]" type="date" value={row.date} onChange={e => edit(row.key,{date:e.target.value})} required />
+          <input className={input} type="date" value={row.date} onChange={e => edit(row.key,{date:e.target.value})} required />
         </label>
-        <label className="grid min-w-0 gap-1 rounded-xl border border-[#dbe7ee] bg-[#eff5f8] px-3 py-2 text-sm font-bold text-[#36566b]">
+        <label className={box}>
           좌석
-          <select className="min-w-0 w-full bg-transparent py-1 text-base text-[#112d42]" value={row.fare} disabled={!seatChoices(row).length}
+          <select className={input+" -ml-1 truncate disabled:text-[#7d8b95] disabled:opacity-100"} value={row.fare} disabled={!seatChoices(row).length}
             aria-label={`${i+1}구간 좌석`} onChange={e => edit(row.key,{fare:e.target.value})}>
-            <option value="">{seatChoices(row).length?"좌석을 선택하세요":row.number.trim().length<2?"편명을 먼저 입력하세요":"좌석 구분 없음"}</option>
+            <option value="">{seatChoices(row).length?"좌석을 선택하세요":row.number.trim().length<2?"편명 먼저 입력":"좌석 구분 없음"}</option>
             {seatChoices(row).map(({id,label})=><option key={id} value={id}>{label}</option>)}
             {seatChoices(row).length>0 && <option value="other">다른 좌석 · 잘 모르겠어요</option>}
           </select>
         </label>
-        {rows.length > 1 && <button type="button" aria-label={(i+1)+"구간 빼기"} className="justify-self-end p-2 text-sm text-[#8e421e]" onClick={() => setRows(rows.filter(r => r !== row))}>빼기</button>}
+        {single ? !row.manual && <div className="col-span-2 grid lg:col-span-1">{submitButton}</div>
+          : <button type="button" aria-label={(i+1)+"구간 빼기"} className="col-span-2 justify-self-end p-2 text-sm text-warn sm:col-span-1 sm:self-center" onClick={() => setRows(rows.filter(r => r !== row))}>빼기</button>}
       </div>
-      {row.imported && <p className="mt-2 text-sm text-[#884318]">{!row.date?"출발일을 입력하세요.":!row.fare && seatChoices(row).length?"PDF에서 좌석을 읽지 못했어요. 직접 선택하세요.":"PDF에서 가져온 구간 · 조회 전 확인"}</p>}
+      {row.imported && <p className="mt-2 text-sm text-warn">{!row.date?"출발일을 입력하세요.":!row.fare && seatChoices(row).length?"PDF에서 좌석을 읽지 못했어요. 직접 선택하세요.":"PDF에서 가져온 구간 · 조회 전 확인"}</p>}
       {row.manual && <ManualFields row={row} update={change=>edit(row.key,{details:{...row.details,...change}})}/>}
-      {row.error && <p role="alert" className="mt-2 rounded-lg bg-[#fff0e6] p-2 text-sm text-[#863711]">{row.error}</p>}
-      <div className="mt-1 flex flex-wrap items-center justify-end gap-3">
-        {!manualOnly && <button type="button" className="py-2 text-sm font-bold text-[#174f6e] underline underline-offset-4" onClick={()=>edit(row.key,{manual:!row.manual})}>
-          {row.manual?"항공편 조회로 돌아가기":"직접 입력"}
-        </button>}
-        {recovering && rows.length>1 &&
-          <button type="button" onClick={()=>void submit(row.key)} className="rounded-lg border border-[#aac2ce] px-3 py-2 text-sm font-bold text-[#174f6e]">
+      {row.error && <p role="alert" className="mt-2 rounded-lg bg-warm p-2 text-sm text-warn">{row.error}</p>}
+      {!single && <div className="mt-1 flex flex-wrap items-center justify-end gap-3">
+        {manualToggle(row)}
+        {recovering &&
+          <button type="button" onClick={()=>void submit(row.key)} className="rounded-lg border border-edge px-3 py-2 text-sm font-medium text-navy">
             {row.manual?"이 항공편만 등록":"이 항공편만 다시 조회"}
           </button>}
-      </div>
+      </div>}
     </fieldset>)}
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        {onCancel && <button type="button" disabled={pending||reading} className="mr-4 py-1 text-sm underline" onClick={onCancel}>{replacing?"수정 취소":recovering?"남은 항공편 제외":"추가 취소"}</button>}
-        {!recovering && !replacing && !manualOnly && rows.length<64 && <button type="button" disabled={pending||reading} className="mb-1 py-1 font-bold text-[#134f70] hover:underline" onClick={() => setRows([...rows,blank(next.current++)])}>＋ 항공편 추가</button>}
-        <p className="text-sm text-[#507082]">출발 공항의 현지 날짜를 입력하세요.</p>
-      </div>
-      <button className="min-h-12 w-full rounded-xl bg-[#103b53] px-6 font-bold text-white hover:bg-[#174f6e] disabled:opacity-60 sm:w-auto" disabled={pending||reading}>{pending ? "등록 중…" : replacing ? (rows[0].manual||rows[0].found?"수정 적용":"조회 후 수정 적용") : rows.every(r=>r.manual) ? "직접 등록하기" : rows.some(r=>r.manual) ? "조회 및 등록하기" : recovering && rows.every(r=>r.found) ? "등록하기" : recovering ? (rows.length===1?"다시 조회":"남은 항공편 다시 조회") : onCancel ? "구간 추가하기" : "내 여행 일정 보기"}</button>
-    </div>
+    {(!single || rows[0].manual) && <div className="flex justify-end">{submitButton}</div>}
+    <fieldset disabled={pending||reading} className="flex min-w-0 flex-wrap items-center gap-x-5">
+      {onCancel && <button type="button" className={option} onClick={onCancel}>{replacing?"수정 취소":recovering?"남은 항공편 제외":"추가 취소"}</button>}
+      {!recovering && !replacing && !manualOnly && rows.length<64 && <button type="button" className={option} onClick={() => setRows([...rows,blank(next.current++)])}>＋ 항공편 추가</button>}
+      {!recovering && !replacing && !manualOnly && <label className={option+" relative cursor-pointer rounded focus-within:ring-2"}>
+        {reading?"PDF 읽는 중…":"PDF 불러오기"}
+        <input className="absolute inset-0 h-full w-full cursor-pointer opacity-0" type="file" multiple accept=".pdf,application/pdf" aria-label="전자항공권 PDF 불러오기" disabled={reading||pending}
+          onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value="";void upload(files)}}/>
+      </label>}
+      {single && manualToggle(rows[0])}
+    </fieldset>
+    <p className="text-[13px] leading-5 text-sub">출발일은 출발 공항의 현지 날짜예요.{!recovering && !replacing && !manualOnly && " 텍스트 PDF를 여러 개 고를 수 있고, 파일은 이 기기에서 읽어요. 편명·출발일·노선·좌석만 전송해요."}</p>
   </form>;
 }

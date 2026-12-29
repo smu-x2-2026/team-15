@@ -1,20 +1,65 @@
 @import "tailwindcss";
 
-:root { color-scheme: light; }
-body { background: #f6f9fa; color: #112d42; font-family: "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; }
-button:not(:disabled) { cursor: pointer; }
-.shell { width: min(1248px, calc(100% - 32px)); margin-inline: auto; }
-.sky, .vista {
-  background-color: #154873;
-  background-image: linear-gradient(90deg, #071e34e8, #0b2e477f 49%, #0b264110), url("/sky.webp");
-  background-size: cover;
-  background-position: center;
+@theme {
+  --color-ink: #14222d;
+  --color-sub: #586873;
+  --color-line: #e7ebee;
+  --color-edge: #cbd6dd;
+  --color-soft: #f5f7f8;
+  --color-sky: #eaf2f6;
+  --color-navy: #12344a;
+  --color-navy-dark: #1d4a66;
+  --color-warn: #a8431a;
+  --color-warm: #fdf0e7;
+  --color-brand: #c4531f;
 }
-.vista { background-position: center 44%; }
+
+:root { color-scheme: light; }
+body {
+  background: #fff;
+  color: var(--color-ink);
+  /* Fonts already on each device, so nothing is downloaded. */
+  font-family: "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  letter-spacing: -.01em;
+  word-break: keep-all;
+}
+button:not(:disabled) { cursor: pointer; }
+:focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--color-navy); outline-offset: 2px; }
+.shell { width: min(1080px, calc(100% - 32px)); margin-inline: auto; }
+/* The photo stands in when a device cannot draw the 3D plane. */
+.sky {
+  background-color: #154873;
+  background-image: linear-gradient(90deg, #0a2438b8, #0a24381f 60%), url("/sky.webp");
+  background-size: cover;
+  background-position: 50% 42%;
+}
 @media(max-width: 600px) {
   .sky {
-    background-image: linear-gradient(#08243cee, #08243c4d 55%, #08243c88), url("/sky.webp");
-    background-position: 78% center;
+    background-image: linear-gradient(90deg, #0a243899, #0a24381f 70%), url("/sky.webp");
+    background-size: auto, auto 118%;
+    background-position: 0, 66% 0;
   }
 }
 
+[tabindex="-1"]:focus { outline: none; }
+
+/* Arrow used by every row and panel that opens. */
+.chev { width: 8px; height: 8px; flex: none; border: solid #8796a0; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+[aria-expanded="true"] .chev, details[open] > summary .chev { transform: rotate(225deg); }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+/* Sky and clouds behind the 3D plane. Every other picture is mirrored so the edges meet. */
+@keyframes drift { to { transform: translateX(-50%); } }
+.drift { position: absolute; left: 0; display: flex; width: max-content; animation: drift linear infinite; }
+.drift img { width: auto; max-width: none; height: 100%; margin-right: -1px; }
+.drift img:nth-child(even) { transform: scaleX(-1); }
+@media(prefers-reduced-motion: reduce) {
+  .drift { animation: none; }
+}
+
+/* The trip line fills and its plane moves together. */
+.trip-move { transition: width 1.8s cubic-bezier(.4, .1, .25, 1), left 1.8s cubic-bezier(.4, .1, .25, 1); }
+@media(prefers-reduced-motion: reduce) {
+  .trip-move, .chev { transition: none; }
+}

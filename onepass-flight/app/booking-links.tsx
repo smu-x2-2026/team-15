@@ -17,14 +17,14 @@ function retrieve(key:string) {
 }
 
 const external={target:"_blank",rel:"noopener noreferrer",referrerPolicy:"no-referrer"} as const;
-const link="inline-flex min-h-9 items-center gap-1.5 rounded-lg text-sm font-bold text-[#174f6e] underline-offset-4 hover:underline";
-const field="min-w-0 rounded-lg border border-[#bad0dc] bg-white px-3 py-2 text-base font-normal text-[#112d42]";
-const label="grid min-w-0 gap-1 text-sm font-bold text-[#36566b]";
+const link="inline-flex min-h-9 items-center gap-1.5 rounded-lg text-sm font-medium text-navy underline-offset-4 hover:underline";
+const field="min-w-0 rounded-lg border border-edge bg-white px-3 py-2 text-base font-normal text-ink";
+const label="grid min-w-0 gap-1 text-sm font-bold text-sub";
 const domain=(url:string)=>new URL(url).hostname.replace(/^www\./,"");
 
-type Props={flight:Flight;demo:boolean; compact?:boolean; saveJourney?:()=>void};
+type Props={flight:Flight;demo:boolean; compact?:boolean; primary?:boolean; saveJourney?:()=>void};
 
-export function BookingLinks({flight:f,demo,compact,saveJourney}:Props) {
+export function BookingLinks({flight:f,demo,compact,primary,saveJourney}:Props) {
   const key=bookingKey(demo,flightId(f));
   const raw=useSyncExternalStore(subscribe,()=>retrieve(key),()=>null);
   const entry=readBooking(raw);
@@ -75,28 +75,27 @@ export function BookingLinks({flight:f,demo,compact,saveJourney}:Props) {
   }
 
   if (compact && !name && (!checkIn || cancelled)) return null;
-  return <div className={compact?"min-w-0":"min-w-0 px-1 pb-2 sm:px-3"}>
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+  return <div className={compact?"min-w-0":"min-w-0"}>
+    <div className={"flex flex-wrap items-center gap-x-4 gap-y-1"+(primary?" gap-y-2":"")}>
       {entry.url ? <a {...external} href={entry.url} title={host} aria-label={scheduleLabel+" "+name+" 예약 내역 · "+host+" (새 창)"}
-        className={link+" max-w-full bg-[#e8f3fa] px-3"}>
+        className={link+" max-w-full bg-sky px-3"}>
         <span className="max-w-[11rem] truncate">{name}</span><span className="shrink-0">예약 내역</span>
       </a> : name && <span className="max-w-[14rem] truncate text-sm font-bold" title={name}>예매처 · {name}</span>}
       {!compact && <button type="button" aria-expanded={!!draft} aria-label={scheduleLabel+(hasEntry?" 예매처 수정":" 예매처 등록")}
-        onClick={()=>edit(draft?null:{...entry})} className={link+(hasEntry?" text-[#476476]":"")}>
+        onClick={()=>edit(draft?null:{...entry})} className={link+(hasEntry?" text-sub":"")}>
         {draft?"닫기":hasEntry?"수정":"＋ 예매처 등록"}
       </button>}
       {!cancelled && checkIn && <a {...external} href={checkIn}
-        className={link+" max-w-full text-[#984619]"} title={domain(checkIn)}
+        className={primary?"inline-flex min-h-12 max-w-full grow items-center justify-center gap-1.5 rounded-xl bg-navy px-5 font-medium text-white hover:bg-navy-dark sm:grow-0":link+" max-w-full"} title={domain(checkIn)}
         aria-label={scheduleLabel+" "+(official?.name??domain(checkIn))+" 체크인"+(official?.guide?" 안내":"")+" (새 창)"}>
-        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>
-        <span className="truncate">{official?official.name+" 체크인"+(official.guide?" 안내":""):"체크인 · "+domain(checkIn)}</span>
+        <span className="truncate">{official?official.name+" 체크인"+(official.guide?" 안내":""):"체크인 · "+domain(checkIn)}</span><span aria-hidden="true">↗</span>
       </a>}
-      {!compact && !cancelled && !checkIn && <span className="text-sm text-[#526c7b]">{f.codeshare?"공동운항 · 실제 운항사 확인":"체크인 링크 직접 등록 가능"}</span>}
+      {!compact && !cancelled && !checkIn && <span className="text-sm text-sub">{f.codeshare?"공동운항 · 실제 운항사 확인":"체크인 링크 직접 등록 가능"}</span>}
     </div>
     {!compact && <>
-      {entry.url && entry.site && !draft && <p className="truncate text-sm text-[#526c7b]">{host}</p>}
+      {entry.url && entry.site && !draft && <p className="truncate text-sm text-sub">{host}</p>}
       <p role="status" className="mt-1 text-sm text-[#136151] empty:hidden">{notice}</p>
-      {draft && <form onSubmit={submit} noValidate autoComplete="off" className="my-2 grid min-w-0 gap-3 rounded-xl bg-[#eef5f8] p-4">
+      {draft && <form onSubmit={submit} noValidate autoComplete="off" className="my-2 grid min-w-0 gap-3 rounded-xl bg-soft p-4">
         <h3 className="font-bold">{f.number} · {f.departure.code} → {f.arrival.code} 예약 정보</h3>
         <div className="grid min-w-0 gap-3 sm:grid-cols-[1fr_2fr]">
           <label className={label}>예매처
@@ -112,12 +111,12 @@ export function BookingLinks({flight:f,demo,compact,saveJourney}:Props) {
           <input className={field} type="url" inputMode="url" spellCheck={false} autoCapitalize="none" placeholder="https://" value={draft.checkIn}
             onChange={e=>edit({...draft,checkIn:e.target.value})}/>
         </label>}
-        <p className="text-sm leading-6 text-[#395766]">예약 내역 페이지 주소를 붙여 넣으세요. 비밀번호나 일회용 로그인 링크는 넣지 마세요. 예매처와 입력한 링크는 이 브라우저에만 저장되고 공유 링크에서는 제외돼요.</p>
-        {error && <p role="alert" className="text-sm font-bold text-[#8e3818]">{error}</p>}
+        <p className="text-sm leading-6 text-sub">예약 내역 페이지 주소를 붙여 넣으세요. 비밀번호나 일회용 로그인 링크는 넣지 마세요. 예매처와 입력한 링크는 이 브라우저에만 저장되고 공유 링크에서는 제외돼요.</p>
+        {error && <p role="alert" className="text-sm font-bold text-warn">{error}</p>}
         <div className="flex flex-wrap items-center justify-end gap-3 text-sm font-bold">
-          {hasEntry && <button type="button" className="mr-auto py-2 text-[#923f1e]" onClick={()=>confirm?commit(null):setConfirm(true)}>{confirm?"한 번 더 눌러 바로가기 삭제":"바로가기 삭제"}</button>}
+          {hasEntry && <button type="button" className="mr-auto py-2 text-warn" onClick={()=>confirm?commit(null):setConfirm(true)}>{confirm?"한 번 더 눌러 바로가기 삭제":"바로가기 삭제"}</button>}
           <button type="button" className="py-2" onClick={()=>edit(null)}>취소</button>
-          <button className="rounded-xl bg-[#103b53] px-4 py-2.5 text-white">{saveJourney?"여정과 함께 저장":"예약 정보 저장"}</button>
+          <button className="rounded-xl bg-navy px-4 py-2.5 text-white">{saveJourney?"여정과 함께 저장":"예약 정보 저장"}</button>
         </div>
       </form>}
     </>}
