@@ -90,32 +90,32 @@ function guideFor(flight: Flight, fare: string): Guide | null {
 
 export function ExcessBaggage({ segments }: { segments: { id: string; flight: Flight; fare: string }[] }) {
   return (
-    <details className="my-5 rounded-2xl border border-[#dfebf1] bg-white">
-      <summary className="cursor-pointer rounded-2xl p-4 text-base font-bold hover:bg-[#eef5f8] sm:px-5">초과 수하물 요금과 추가 구매 방법</summary>
-      <div className="grid items-start gap-4 border-t border-[#dfebf1] p-4 sm:p-5" aria-live="polite">
+    <details>
+      <summary className="flex cursor-pointer items-center justify-between py-5 font-medium">초과 수하물 요금과 추가 구매 방법<i className="chev mr-1"/></summary>
+      <div className="grid items-start gap-3 pb-5" aria-live="polite">
         {segments.map(({ id, flight, fare }, index) => {
           const guide = guideFor(flight, fare);
           const info = policy(flight);
           return (
-            <section className="min-w-0 rounded-xl border border-[#dfebf1] p-4" key={id}>
+            <section className="min-w-0 rounded-2xl bg-soft p-4 sm:p-5" key={id}>
               <h3 className="font-bold">구간 {index + 1} · {flight.number} · {flight.departure.code} → {flight.arrival.code}</h3>
               {info && !flight.codeshare ? <p className="mt-2 text-sm leading-6">이 구간의 추가 요금은 예약 내역에서 확인하세요. <a className="underline" href={info.source} target="_blank" rel="noreferrer">{info.sourceLabel}</a></p> : guide ? <>
-                <p className="mt-1 text-sm text-[#507082]">{guide.fareLabel} · 일반 위탁 수하물</p>
+                <p className="mt-1 text-sm text-sub">{guide.fareLabel} · 일반 위탁 수하물</p>
                 <dl className="mt-3 grid gap-3 text-sm leading-relaxed sm:grid-cols-2">
                   {[
                     ["가방을 더 부치면?", guide.extra],
                     ["무게만 초과하면?", guide.weight],
                     ["크기만 초과하면?", guide.size],
                     ["무게와 크기를 둘 다 초과하면?", guide.both],
-                  ].map(([label, answer]) => <div key={label} className="rounded-xl bg-[#f4f8fa] p-3.5">
-                    <dt className="font-bold">{label}</dt><dd className="mt-1 text-[#395766]">{answer}</dd>
+                  ].map(([label, answer]) => <div key={label} className="rounded-xl bg-white p-3.5">
+                    <dt className="font-bold">{label}</dt><dd className="mt-1 text-sub">{answer}</dd>
                   </div>)}
                 </dl>
-                <p className="mt-3 text-sm leading-relaxed text-[#395766]"><strong>구매 방법</strong> · {guide.purchase}</p>
+                <p className="mt-3 text-sm leading-relaxed text-sub"><strong>구매 방법</strong> · {guide.purchase}</p>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
                   {guide.links.map(({ href, label }) => <a className="underline underline-offset-4" key={href} href={href} rel="noreferrer" target="_blank">{label}</a>)}
                 </div>
-              </> : <p className="mt-2 text-sm leading-relaxed text-[#395766]">
+              </> : <p className="mt-2 text-sm leading-relaxed text-sub">
                 {flight.codeshare === true ? "공동운항편은 예약 확인서에 표시된 항공사에서 초과 요금을 확인하세요." :
                   fare ? "이 구간의 초과 요금은 항공사에서 확인하세요." :
                   "내 일정에서 이 항공편을 수정해 좌석을 입력하세요. 좌석 구분이 없는 구간은 항공사에서 확인할 수 있어요."}
@@ -123,7 +123,7 @@ export function ExcessBaggage({ segments }: { segments: { id: string; flight: Fl
             </section>
           );
         })}
-        <p className="text-sm text-[#507082]">표시 금액은 항공사 공개 요금이에요. 결제 전에 해당 예약의 최종 금액을 확인하세요.</p>
+        <p className="text-sm text-sub">표시 금액은 항공사 공개 요금이에요. 결제 전에 해당 예약의 최종 금액을 확인하세요.</p>
       </div>
     </details>
   );

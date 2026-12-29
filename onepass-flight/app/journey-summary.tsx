@@ -1,4 +1,5 @@
 import { airlineLabel } from "../lib/airline-name";
+import type { ReactNode } from "react";
 import { carrier, policy } from "../lib/extra-airlines";
 import { isAirFranceLisbon, isJejuAirDomestic, limits, options, summarize, type Segment } from "../lib/baggage-rules";
 import { aeroK, cabinTotalLabel, eastar, jinAir, koreanCabinSize, tap, trinityCabinSize } from "../lib/airline-rules";
@@ -14,8 +15,11 @@ const topic = (word:string) => {
   return word + (code>=0 && code<11172 && code%28 ? "은" : "는");
 };
 
-export function JourneySummary({segments,onSeat}: {
-  segments: Segment[]; onSeat?: (id:string) => void;
+const bagIcon = "size-5 shrink-0 fill-none stroke-navy stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]";
+
+// children sit between the shared limits and the flight by flight table.
+export function JourneySummary({segments,onSeat,children}: {
+  segments: Segment[]; onSeat?: (id:string) => void; children?: ReactNode;
 }) {
   const rows = segments.map((s,i) => {
     const f = s.flight;
@@ -49,71 +53,69 @@ export function JourneySummary({segments,onSeat}: {
     else if (row.flight.codeshare === null) notes.push("표시된 항공사 직접 운항 기준으로 계산했어요. 실제 운항사를 확인하세요.");
     return notes.join(" / ");
   });
-  return <section aria-label="전체 여정 수하물 요약" className="mb-5 border-b border-[#dfebf1] pb-5 sm:p-2 sm:pb-6">
-    <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{segments.length > 1 ? "전체 여정 공통 수하물" : "내 항공편 수하물"}</h2>
-    <p className="mt-1 text-sm text-[#476476]">1인 기준 · 입력한 항공편과 좌석의 기본 허용량이에요. 추가 구매와 회원 혜택은 제외했어요.</p>
-    <div className="mt-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {rows.map(row => row.choices.length > 0 && <div key={row.id} className="grid content-start gap-1 text-sm font-bold text-[#36566b]">
-        {row.label} · {row.info?.name ?? airlineLabel(row.flight)}
-        <p className="text-base text-[#112d42]">{row.choices.find(o => o.id === row.fare)?.label ?? "좌석 정보가 없어요"}</p>
-        {!row.fare && onSeat && <button type="button" className="justify-self-start underline underline-offset-4" onClick={() => onSeat(row.id)}>좌석 입력하기</button>}
-      </div>)}
-    </div>
+  const seatless = rows.filter(row => row.choices.length > 0 && !row.fare);
+  return <section aria-label="전체 여정 수하물 요약">
+    <h2 className="sr-only">{segments.length > 1 ? "전체 여정 공통 수하물" : "내 항공편 수하물"}</h2>
+    <p className="mt-5 text-sm text-sub">1인 기준 · 입력한 항공편과 좌석의 기본 허용량이에요. 추가 구매와 회원 혜택은 제외했어요.</p>
+    {seatless.map(row => <p key={row.id} className="mt-3 flex flex-wrap items-center gap-x-3 rounded-xl bg-warm px-4 py-2.5 text-sm text-warn">
+      <span>{row.label} · 좌석 정보가 없어요</span>
+      {onSeat && <button type="button" className="py-1 font-medium underline underline-offset-4" onClick={() => onSeat(row.id)}>좌석 입력하기</button>}
+    </p>)}
     <div aria-live="polite">
-      {rules.some(r=>r.provisional) && <p className="mb-2 font-bold text-[#934218]">과거 약관 참고값 포함 · 실제 항공권을 확인하세요.</p>}
-      {summary && checked ? <dl className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-[#eaf4fa] p-4 text-[#163f58]">
-          <dt className="text-sm font-bold">기내 수하물</dt>
-          <dd className="my-1 text-xl font-extrabold">{combinedTotal
+      {rules.some(r=>r.provisional) && <p className="mt-3 text-sm font-medium text-warn">과거 약관 참고값 포함 · 실제 항공권을 확인하세요.</p>}
+      {summary && checked ? <dl className="mt-4 grid gap-2.5 sm:grid-cols-2 sm:gap-3.5">
+        <div className="rounded-[22px] bg-soft p-5 sm:px-7 sm:py-6">
+          <dt className="flex items-center gap-2 font-medium"><svg viewBox="0 0 24 24" className={bagIcon} aria-hidden="true"><rect x="6" y="7" width="12" height="13" rx="2.5"/><path d="M9.5 7V4h5v3M10 11v5M14 11v5"/></svg>기내 수하물</dt>
+          <dd className="mt-3 mb-1.5 text-2xl leading-snug font-bold tracking-[-.03em] sm:text-[27px]">{combinedTotal
             ? cabinTotalLabel(Math.min(...rules.map(r => r.count)), Math.min(...rules.map(r => r.kg)), trinityOnly)
             : summary.cabin}</dd>
-          <dd className="text-sm">{trinityOnly ? `가방당 ${trinityCabinSize}`
+          <dd className="text-sm text-sub">{trinityOnly ? `가방당 ${trinityCabinSize}`
             : koreanOnly ? `가방당 ${koreanCabinSize}` : summary.size}</dd>
-          <dd className="text-sm">{summary.extra}</dd>
+          <dd className="text-sm text-sub">{summary.extra}</dd>
           {segments.length > 1 && weightChecks.size > 0 && (
-            <dd className="mt-2 text-sm font-bold text-[#934218]">
+            <dd className="mt-3.5 border-t border-[#e0e6ea] pt-3 text-sm font-medium text-warn">
               {[...weightChecks].join(" · ")} 개인 소지품 무게는 별도 확인이 필요해요.
             </dd>
           )}
         </div>
-        <div className="rounded-2xl bg-[#fff2e7] p-4 text-[#833d14]">
-          <dt className="text-sm font-bold">무료 위탁 수하물{free.length>0 && paid.length>0 && ` · ${rows.length}구간 중 ${free.length}구간 포함`}</dt>
-          <dd className="my-1 text-xl font-extrabold">{checked.checked}</dd>
-          <dd className="text-sm">{!checked.noBag ? checked.checkedSize
+        <div className="rounded-[22px] bg-soft p-5 sm:px-7 sm:py-6">
+          <dt className="flex items-center gap-2 font-medium"><svg viewBox="0 0 24 24" className={bagIcon} aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M9 8V5h6v3M4 13h16"/></svg>무료 위탁 수하물{free.length>0 && paid.length>0 && ` · ${rows.length}구간 중 ${free.length}구간 포함`}</dt>
+          <dd className="mt-3 mb-1.5 text-2xl leading-snug font-bold tracking-[-.03em] sm:text-[27px]">{checked.checked}</dd>
+          <dd className="text-sm text-sub">{!checked.noBag ? checked.checkedSize
             : `${segments.length > 1 ? "모든 구간에서 " : ""}위탁 수하물이 유료예요.`}</dd>
           {free.length>0 && paid.length>0 && (
-            <dd className="mt-2 text-sm font-bold text-[#934218]">{topic(paid.join(" · "))} 위탁 수하물이 유료예요.</dd>
+            <dd className="mt-3.5 border-t border-[#e0e6ea] pt-3 text-sm font-medium text-warn">{topic(paid.join(" · "))} 위탁 수하물이 유료예요.</dd>
           )}
         </div>
-      </dl> : <p className="rounded-xl bg-[#eef5f8] p-4">{rows.some(row => row.issue) ? "확인하지 못한 구간이 있어 전체 기준을 계산할 수 없어요." : "모든 구간의 좌석을 입력하면 기내·위탁 허용량이 여기에 표시돼요."}</p>}
-      {warnings.some(Boolean) ? <div className="mt-4">
-        <h3 className="font-bold text-[#993b10]">주의할 구간</h3>
-        {rows.map((row,i) => warnings[i] && <p key={row.id} className="mt-2 flex flex-wrap gap-x-3 text-sm leading-6">
-          <strong>{row.label}</strong><span>{warnings[i]}</span>
-        </p>)}
-      </div> : summary && segments.length > 1 && <p className="mt-3 text-sm text-[#36566b]">입력한 좌석에서 추가로 주의할 구간이 없어요.</p>}
+      </dl> : <p className="mt-4 rounded-2xl bg-soft p-5">{rows.some(row => row.issue) ? "확인하지 못한 구간이 있어 전체 기준을 계산할 수 없어요." : "모든 구간의 좌석을 입력하면 기내·위탁 허용량이 여기에 표시돼요."}</p>}
     </div>
-    <h3 className="mt-6 mb-2 text-lg font-bold">구간별 수하물 비교</h3>
-    <div className="divide-y divide-[#dbe7ee] border-y border-[#dbe7ee]">
-      {rows.map(row=>{
+    {children}
+    <h3 className="mt-9 text-[22px] font-bold tracking-tight">구간별 수하물 비교</h3>
+    {!warnings.some(Boolean) && summary && segments.length > 1 && <p className="mt-1 text-sm text-sub">입력한 좌석에서 추가로 주의할 구간이 없어요.</p>}
+    <div aria-hidden="true" className="mt-3 hidden grid-cols-[1.35fr_1.45fr_1fr_1.35fr_14px] gap-4 border-b border-line pb-2.5 text-[13px] text-sub md:grid">
+      <span>구간</span><span>기내</span><span>무료 위탁</span><span>주의할 점</span>
+    </div>
+    <div className="divide-y divide-line border-b border-line">
+      {rows.map((row,i)=>{
         const r=row.rule, info=row.info, single=r && summarize([r]);
         const combined = isJejuAirDomestic(row.flight) || ((row.trinity || isKoreanAirFlight(row.flight) || isAirFranceLisbon(row.flight)) && r?.personalItem && r.count);
         const cabinSource = info?.source === eastar.sources.checked ? eastar.sources.carryOn
           : info?.source === aeroK.sources.checked ? aeroK.sources.carryOn
           : info?.source === jinAir.sources.domestic ? jinAir.sources.carryOn : null;
-        return <details key={row.id} className="group">
-          <summary className="grid cursor-pointer grid-cols-2 items-center gap-2 py-3 hover:bg-[#f5f9fb] sm:grid-cols-[1.35fr_1fr_1fr_auto]">
-            <span className="col-span-2 grid text-sm sm:col-span-1"><b>{row.label}</b>{info?.name ?? airlineLabel(row.flight)}</span>
-            <span className="grid text-sm text-[#17445e]">{combined || r?.personalGuidance || r?.personalSumCm ? "기내 수하물" : "기내"}<b>{!r ? "확인 필요"
+        const fareLabel = row.choices.find(o => o.id === row.fare)?.label;
+        return <details key={row.id}>
+          <summary className="grid cursor-pointer grid-cols-[1fr_1fr_14px] items-center gap-x-3 gap-y-2 py-4 md:grid-cols-[1.35fr_1.45fr_1fr_1.35fr_14px] md:gap-x-4">
+            <span className="col-span-2 grid text-sm text-sub md:col-span-1"><b className="text-[15px] text-ink">{row.label}</b>{info?.name ?? airline(row)}{fareLabel && ` · ${fareLabel}`}</span>
+            <span className="grid self-start text-[15px] font-medium md:self-center"><span className="text-[13px] font-normal text-sub md:sr-only">{combined || r?.personalGuidance || r?.personalSumCm ? "기내 수하물" : "기내"}</span>{!r ? "확인 필요"
               : combined ? cabinTotalLabel(r.count, r.kg, row.trinity)
               : r.personalGuidance || r.personalSumCm ? single?.cabin
-              : r.count ? `${r.count}개 · ${r.separateWeights?"":"합계 "}${r.kg} kg` : "개인 소지품만"}</b></span>
-            <span className="grid text-sm text-[#884318]">무료 위탁<b>{single?.noBag ? "미포함" : single?.checked ?? "확인 필요"}</b></span>
-            <span className="text-sm font-bold text-[#356785] group-open:hidden">상세 규정 ＋</span>
-            <span className="hidden text-sm font-bold text-[#356785] group-open:block">접기 −</span>
+              : r.count ? `${r.count}개 · ${r.separateWeights?"":"합계 "}${r.kg} kg` : "개인 소지품만"}</span>
+            <span className="grid justify-items-start self-start text-[15px] font-medium md:self-center"><span className="text-[13px] font-normal text-sub md:sr-only">무료 위탁</span>{single?.noBag ? <span className="rounded-full bg-warm px-2.5 py-0.5 text-[13px] text-warn">미포함</span> : single?.checked ?? "확인 필요"}</span>
+            <span className={"col-span-3 text-[13px] leading-5 md:col-span-1 md:text-sm"+(warnings[i]?"":" hidden md:block")+(row.issue?" text-warn":" text-sub")}>{warnings[i].split(" / ").map(note => <span key={note} className="mr-2.5 inline-block md:mr-0 md:block">{note}</span>)}</span>
+            <i className="chev col-start-3 row-start-1 justify-self-center md:col-start-5"/>
           </summary>
           {row.issue ? <p className="pb-3">{row.issue}</p> : info ?
-          <div className="mb-4 rounded-xl bg-[#f3f8fa] p-4 leading-7">
+          <div className="mb-4 rounded-2xl bg-soft p-4 text-[15px] leading-7 sm:p-5">
             <strong>{info.region} · {row.choices.find(c=>c.id===row.fare)?.label ?? "좌석 정보가 없어요"}</strong>
             {single && r && <>
               {row.trinity ? <>
@@ -123,13 +125,13 @@ export function JourneySummary({segments,onSeat}: {
               <p>{single.extra}</p>
               <p>무료 위탁 · {single.checked}{!single.noBag && " · "+single.checkedSize}</p>
             </>}
-            <p className="text-sm text-[#476476]">{info.note}</p>
+            <p className="text-sm text-sub">{info.note}</p>
           </div> :
-          <BaggageCard flight={row.flight} fare={row.fare} className="mb-4 rounded-xl bg-[#f7fafc] p-4 [&_h2]:hidden"/>}
+          <BaggageCard flight={row.flight} fare={row.fare} className="mb-4 rounded-2xl bg-soft p-4 sm:p-5 [&_h2]:hidden [&_h2+div]:mt-0"/>}
           {cabinSource && <a className="mb-4 mr-3 inline-block text-sm underline" href={cabinSource} target="_blank" rel="noreferrer">공식 기내 수하물 안내</a>}
           {info?.source === tap.sources.baggage && <a className="mb-4 mr-3 inline-block text-sm underline" href={tap.sources.checked} target="_blank" rel="noreferrer">공식 위탁 수하물 안내</a>}
           {info && <a className="mb-4 inline-block text-sm underline" href={info.source} target="_blank" rel="noreferrer">{info.sourceLabel}</a>}
-          {r && <p className="mb-4 text-sm text-[#476476]">{checkedNote(row.flight)}</p>}
+          {r && <p className="mb-4 text-sm text-sub">{checkedNote(row.flight)}</p>}
         </details>;
       })}
     </div>

@@ -78,11 +78,14 @@ export function BagCheck({segments}:{segments:Segment[]}) {
     setBags(old => old.map((b,j) => i===j ? {...b,...changes} : b));
   }
   const results = ready ? segments.map(s => ({ ...s, checks:[assess(s,bags,true),assess(s,bags,false)] })) : [];
-  return <details className="mb-3 rounded-2xl border border-[#dfebf1] bg-white">
-    <summary className="cursor-pointer rounded-2xl p-4 font-bold hover:bg-[#eef5f8] sm:px-5">내 가방으로 확인하기 <span className="ml-2 text-sm font-normal text-[#507082]">선택</span></summary>
-    <div className="grid gap-4 border-t border-[#dfebf1] p-4 sm:p-5">
-      <p className="text-sm leading-6 text-[#36566b]">1인 기준으로 바퀴와 손잡이를 포함해 입력하세요. ‘둘 다 비교’는 같은 가방을 기내에 들고 탈 때와 부칠 때를 각각 계산해요. 나눠 가져간다면 가방마다 방법을 지정하세요.</p>
-      {bags.map((b,i) => <fieldset key={i} className="min-w-0 rounded-xl bg-[#eef5f8] p-3">
+  return <details className="group mt-5">
+    <summary className="flex cursor-pointer items-center justify-between gap-3 rounded-[20px] bg-navy px-5 py-4.5 text-white group-open:rounded-b-none sm:px-7 sm:py-5.5">
+      <span><b className="text-[17px]">내 가방, 다 실을 수 있을까요?</b><span className="hidden text-sm text-[#c5d5de] sm:block">크기와 무게를 넣으면 구간마다 확인해 드려요.</span></span>
+      <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-white px-4 text-sm font-medium text-navy sm:px-5 sm:text-[15px]"><span className="group-open:hidden">내 가방으로 확인하기</span><span className="hidden group-open:inline">접기</span></span>
+    </summary>
+    <div className="grid gap-4 rounded-b-[20px] border border-t-0 border-line bg-white p-4 sm:p-7">
+      <p className="text-sm leading-6 text-sub">1인 기준으로 바퀴와 손잡이를 포함해 입력하세요. ‘둘 다 비교’는 같은 가방을 기내에 들고 탈 때와 부칠 때를 각각 계산해요. 나눠 가져간다면 가방마다 방법을 지정하세요.</p>
+      {bags.map((b,i) => <fieldset key={i} className="min-w-0 rounded-2xl bg-soft p-4 sm:p-5">
         <div className="mb-2 flex items-center justify-between">
           <strong>가방 {i+1}</strong>
           {bags.length>1 && <button type="button" aria-label={`가방 ${i+1} 빼기`} className="px-2 text-sm underline" onClick={()=>setBags(bags.filter((_,j)=>j!==i))}>빼기</button>}
@@ -91,33 +94,33 @@ export function BagCheck({segments}:{segments:Segment[]}) {
         <BagFigure name={`가방 ${i+1}`} bag={b} base={b.mode==="hold"?null:base}/>
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2 grid gap-1 text-sm">가져가는 방법
-            <select value={b.mode} className="w-full rounded-lg border border-[#c6d9e4] bg-white p-2 text-base" onChange={e=>edit(i,{mode:e.target.value})}>
+            <select value={b.mode} className="w-full rounded-lg border border-edge bg-white p-2.5 text-base" onChange={e=>edit(i,{mode:e.target.value})}>
               <option value="both">둘 다 비교</option><option value="cabin">기내</option><option value="hold">위탁</option>
             </select>
           </label>
           {fields.map(([key,label,unit])=><label key={key} className="grid min-w-0 gap-1 text-sm">{label} ({unit})
-            <input type="number" min="0.01" max="999" step="0.01" inputMode="decimal" aria-label={`가방 ${i+1} ${label} (${unit})`} className="w-full min-w-0 rounded-lg border border-[#c6d9e4] bg-white p-2 text-base" value={b[key]} onChange={e=>edit(i,{[key]:e.target.value})}/>
+            <input type="number" min="0.01" max="999" step="0.01" inputMode="decimal" aria-label={`가방 ${i+1} ${label} (${unit})`} className="w-full min-w-0 rounded-lg border border-edge bg-white p-2.5 text-base" value={b[key]} onChange={e=>edit(i,{[key]:e.target.value})}/>
           </label>)}
         </div>
         </div>
       </fieldset>)}
       <div className="flex justify-between">
-        <button type="button" className="font-bold text-[#134f70]" onClick={()=>setBags([...bags,blank()])}>＋ 가방 추가</button>
+        <button type="button" className="text-sm font-medium text-navy" onClick={()=>setBags([...bags,blank()])}>＋ 가방 추가</button>
         <button type="button" className="text-sm underline" onClick={()=>setBags([blank()])}>입력 초기화</button>
       </div>
       <div aria-live="polite" className="grid gap-3">
-        {!ready ? <p className="text-sm text-[#507082]">각 칸에 0.01~999 사이의 숫자를 소수점 둘째 자리까지 입력하면 결과가 표시돼요.</p> :
-          results.map(({id,flight:f,checks},i)=><section key={id} className="border-t border-[#dfebf1] pt-3">
+        {!ready ? <p className="text-sm text-sub">각 칸에 0.01~999 사이의 숫자를 소수점 둘째 자리까지 입력하면 결과가 표시돼요.</p> :
+          results.map(({id,flight:f,checks},i)=><section key={id} className="border-t border-line pt-3">
             <h3 className="mb-2 font-bold">{i+1}구간 · {f.departure.code} → {f.arrival.code} · {f.number}</h3>
             <div className="grid gap-2 sm:grid-cols-2">
-              {checks.map(({label,notes},j)=><div key={j} className={`rounded-xl p-3 ${label==="가능"?"bg-[#e7f6f2] text-[#10584c]":notes.length?"bg-[#fff2e7] text-[#883c13]":"bg-[#eef5f8] text-[#476476]"}`}>
+              {checks.map(({label,notes},j)=><div key={j} className={`rounded-xl p-3 ${label==="가능"?"bg-[#e7f6f2] text-[#10584c]":notes.length?"bg-warm text-warn":"bg-soft text-sub"}`}>
                 <strong>{j?"무료 위탁":"기내 반입"} · {label}</strong>
                 {notes.map(note=><p key={note} className="mt-1 text-sm">{note}</p>)}
               </div>)}
             </div>
           </section>)}
       </div>
-      <p className="text-sm text-[#507082]">입력한 좌석의 일반 가방 개수·무게·크기 기준이에요. 내용물 제한, 추가 구매, 회원 혜택은 반영하지 않아요.</p>
+      <p className="text-sm text-sub">입력한 좌석의 일반 가방 개수·무게·크기 기준이에요. 내용물 제한, 추가 구매, 회원 혜택은 반영하지 않아요.</p>
     </div>
   </details>;
 }

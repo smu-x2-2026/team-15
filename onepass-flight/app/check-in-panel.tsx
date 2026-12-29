@@ -1,4 +1,5 @@
 import { airlineLabel } from "../lib/airline-name";
+import { disruption } from "../lib/flight-updates";
 import type { Airport, Flight } from "../lib/flight";
 import { isKoreanAirFlight } from "../lib/korean-air-baggage";
 import { isKoreanAirport, localTimeBeforeDeparture, minutesBeforeDeparture } from "../lib/check-in-time";
@@ -76,10 +77,10 @@ function Deadline({ label, airport, minutes, typical }: {
 }) {
   const local = minutes === null ? null : localTimeBeforeDeparture(airport, minutes);
   const relative = minutes === null ? null : minutesBeforeDeparture(minutes);
-  return <div className="min-w-0 rounded-xl bg-[#eef5f8] p-3">
-    <dt className="text-sm text-[#36566b]">{label}</dt>
+  return <div className="min-w-0 rounded-xl bg-soft p-3">
+    <dt className="text-sm text-sub">{label}</dt>
     <dd className="mt-1 font-bold tabular-nums">{local ?? relative ?? "항공사 예약 내역 확인"}</dd>
-    {relative && (local || typical) && <dd className="mt-1 text-xs text-[#507082]">
+    {relative && (local || typical) && <dd className="mt-1 text-xs text-sub">
       {local ? relative : ""}{local && typical ? " · " : ""}{typical ? "일반 기준" : ""}
     </dd>}
   </div>;
@@ -89,18 +90,18 @@ export function CheckInPanel({ segments, className, offset = 0 }: {
   segments: { id: string; flight: Flight }[]; className: string; offset?:number;
 }) {
   return (
-    <section className={className + " border-t-4 border-t-[#db793c]"} aria-labelledby="check-in-heading">
-      <h2 id="check-in-heading" className="text-xl font-bold">체크인 안내</h2>
-      <p className="mt-2 text-sm leading-relaxed text-[#395766]">탑승하려면 체크인 후 탑승권을 받아야 해요. 표시 시각은 조회한 예정 출발 시각과 출발 공항 현지 시간 기준이에요.</p>
+    <section className={className} aria-labelledby="check-in-heading">
+      <h2 id="check-in-heading" className="text-lg font-bold">체크인 안내</h2>
+      <p className="mt-2 text-sm leading-relaxed text-sub">탑승하려면 체크인 후 탑승권을 받아야 해요. 표시 시각은 조회한 예정 출발 시각과 출발 공항 현지 시간 기준이에요.</p>
       <div className="mt-4 grid gap-4">
         {segments.map(({ id, flight }, index) => {
           const cancelled = /^(Canceled|Cancelled)$/i.test(flight.status ?? "");
           const rule = cancelled ? null : checkInRule(flight);
 
-          return <article key={id} className="rounded-xl border border-[#dfebf1] p-4">
+          return <article key={id} className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h3 className="font-bold">구간 {offset + index + 1} · {airlineLabel(flight) ?? "항공사 정보 미제공"} · {flight.number} · {flight.departure.code} → {flight.arrival.code}</h3>
-              {rule && rule.closesCounter!==null && <span className="rounded-md bg-[#fff2e7] px-2 py-1 text-xs font-bold text-[#884318]">온라인 사전 체크인 선택</span>}
+              <h3 className="font-bold">구간 {offset + index + 1} · {airlineLabel(flight) || "항공사 정보 미제공"} · {flight.number} · {flight.departure.code} → {flight.arrival.code}</h3>
+              {rule && rule.closesCounter!==null && <span className="rounded-md bg-warm px-2 py-1 text-xs font-bold text-warn">온라인 사전 체크인 선택</span>}
             </div>
             {rule ? <>
               <dl className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -109,14 +110,15 @@ export function CheckInPanel({ segments, className, offset = 0 }: {
                 <Deadline label="온라인 체크인 마감" airport={flight.departure} minutes={rule.closesOnline} />
                 {!rule.reservedSeatOpens && <Deadline label="공항 수속 마감" airport={flight.departure} minutes={rule.closesCounter} typical={rule.typicalCounter} />}
               </dl>
-              <p className="mt-3 text-sm leading-relaxed text-[#395766]">{rule.closesCounter!==null && "공항에서도 체크인할 수 있어요. "}{rule.note}
+              {disruption(flight) && <p className="mt-3 text-sm font-medium text-warn">체크인은 원래 예정 시각 기준이에요. 항공사에서 마감 시각을 다시 확인하세요.</p>}
+              <p className="mt-3 text-sm leading-relaxed text-sub">{rule.closesCounter!==null && "공항에서도 체크인할 수 있어요. "}{rule.note}
                 {flight.codeshare === null && " 표시된 항공사가 직접 운항하는 경우의 안내예요."}
                 {rule.opens !== null && !localTimeBeforeDeparture(flight.departure, rule.opens) && " 현지 시각을 계산할 수 없는 경우 출발 몇 시간 전인지로 표시해요."}
               </p>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
                 {rule.links.map(({ href, label }) => <a key={href} className="underline underline-offset-4" href={href} target="_blank" rel="noreferrer">{label}</a>)}
               </div>
-            </> : <p className="mt-2 text-sm leading-relaxed text-[#395766]">
+            </> : <p className="mt-2 text-sm leading-relaxed text-sub">
               {cancelled ? "결항으로 표시된 항공편이에요. 항공사 예약 내역에서 변경된 여정을 확인하세요." :
                 flight.codeshare === true ? "공동운항편이에요. 예약 확인서에 표시된 실제 운항 항공사에서 사전 체크인 필요 여부와 공항 마감 시각을 확인하세요." :
                 "이 구간은 예약 내역이나 운항 항공사에서 사전 체크인 필요 여부와 공항 마감 시각을 확인하세요."}

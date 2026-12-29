@@ -25,6 +25,34 @@ function stateOf(f:Flight, now:number, upcoming:boolean):DayState {
   return today && (today===f.departureDate || today===localDay(f.departure,at)) ? "today" : "";
 }
 
+// How much of a flight has passed, 0 to 1. Unknown when either time is missing.
+export function flown(f:Flight, now:number) {
+  const start = effectiveAt(f.departure), end = effectiveAt(f.arrival);
+  return end>start ? Math.min(1,Math.max(0,(now-start)/(end-start))) : null;
+}
+
+export type Progress = {phase:"before"|"during"|"after"|"check"; day:number; total:number; at:number; today:string};
+
+// Where a trip stands now. day counts calendar days where the traveler is; at is the real time passed, 0 to 1.
+export function tripProgress(flights:Flight[], now:number, next?:Flight):Progress|null {
+  const first = flights[0], last = flights.at(-1);
+  if (!now || !first || !last || first===last) return null;
+  const start = effectiveAt(first.departure), landing = effectiveAt(last.arrival);
+  const known = Number.isFinite(landing);
+  const end = known ? landing : effectiveAt(last.departure);
+  // From takeoff on, use the clock of the place the traveler is going to. Flying west never turns the day back.
+  const left = flights.filter(f => !cancelled(f) && effectiveAt(f.departure)<=now).at(-1);
+  const there = left && localDay(left.arrival,now);
+  const today = there ? there>left.departureDate ? there : left.departureDate : localDay((left ?? first).departure,now);
+  if (!today || !(end>start)) return null; // Missing times are not guessed.
+  const count = (day:string) => Math.round((Date.parse(day)-Date.parse(first.departureDate))/86400000)+1;
+  const lastDay = last.arrival.scheduledLocal?.trim().slice(0,10) || last.departureDate;
+  const total = Math.max(1,count(lastDay)), day = Math.min(total,Math.max(0,count(today)));
+  const over = (known ? end<=now : today>lastDay) && !(next && flights.includes(next));
+  const phase = over ? cancelled(last) ? "check" : "after" : day<1 && now<start ? "before" : "during";
+  return {phase, day, total, today, at: over ? 1 : Math.min(1,Math.max(0,(now-start)/(end-start)))};
+}
+
 // True when the next flight leaves from another airport within a day, so the traveler has to move between them.
 export function airportChange(prev:Flight, next:Flight) {
   if (prev.arrival.code===next.departure.code) return false;

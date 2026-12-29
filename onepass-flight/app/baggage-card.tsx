@@ -22,11 +22,11 @@ export function BaggageCard({ flight, className, segment, fare }: {
 
   return (
     <section className={className} aria-labelledby={headingId}>
-      {segment !== undefined && <p className="mb-1 text-sm font-bold text-[#884318]">구간 {segment} · {airlineLabel(flight) ?? "항공사 미제공"} · {flight.number}</p>}
+      {segment !== undefined && <p className="mb-1 text-sm font-bold text-warn">구간 {segment} · {airlineLabel(flight) ?? "항공사 미제공"} · {flight.number}</p>}
       <h2 id={headingId} className="text-xl font-bold">{segment === undefined ? "수하물 규정" : `${flight.departure.code} → ${flight.arrival.code}`}</h2>
       {isJejuAirDomestic(flight) && flight.codeshare !== true ? <JejuAirBaggage fare={fare} /> :
         airFrance && flight.codeshare !== true ? <AirFranceBaggage fare={fare} /> : !koreanAir || flight.codeshare === true ? (
-        <p className="mt-2 text-sm leading-relaxed text-[#395766]">
+        <p className="mt-2 text-sm leading-relaxed text-sub">
           {flight.codeshare === true
             ? "공동운항편은 실제 운항사와 발권 조건에 따라 적용 규정이 달라요. 예약 확인서에서 허용량을 확인하세요."
             : "이 구간의 수하물 허용량은 예약 확인서에서 확인하세요."}
@@ -36,8 +36,8 @@ export function BaggageCard({ flight, className, segment, fare }: {
           <div aria-live="polite" className="mt-4">
             {allowance && (
               <dl className="grid gap-3">
-                <div className="rounded-xl bg-[#eef5f8] p-3.5">
-                  <dt className="text-sm font-bold text-[#36566b]">기내 수하물</dt>
+                <div className="rounded-xl bg-white p-3.5">
+                  <dt className="text-sm font-bold text-sub">기내 수하물</dt>
                   <dd className="mt-1 font-bold">{allowance.carryOn.personalItem
                     ? cabinTotalLabel(allowance.carryOn.count, allowance.carryOn.kg)
                     : `가방 ${allowance.carryOn.count}개 · 합계 ${allowance.carryOn.kg} kg 이내`}</dd>
@@ -46,8 +46,8 @@ export function BaggageCard({ flight, className, segment, fare }: {
                     개인 소지품 1개 · {personalItemSize} 이내
                   </dd>}
                 </div>
-                <div className="rounded-xl bg-[#fff2e7] p-3.5">
-                  <dt className="text-sm font-bold text-[#884318]">무료 위탁 수하물{allowance.checked && ` · ${allowance.checkedLabel}`}</dt>
+                <div className="rounded-xl bg-white p-3.5">
+                  <dt className="text-sm font-bold text-warn">무료 위탁 수하물{allowance.checked && ` · ${allowance.checkedLabel}`}</dt>
                   {allowance.checked ? (
                     <>
                       <dd className="mt-1 font-bold">{allowance.checked.allowance}
@@ -61,7 +61,7 @@ export function BaggageCard({ flight, className, segment, fare }: {
               </dl>
             )}
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-[#395766]">
+          <p className="mt-4 text-sm leading-relaxed text-sub">
             {flight.codeshare === null && "대한항공이 직접 운항하는 경우의 기준이에요. "}
             실제 항공권에 포함된 허용량은 전자항공권 확인증에서 확인하세요.
           </p>
