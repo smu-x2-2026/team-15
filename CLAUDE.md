@@ -6,7 +6,7 @@
 
 - **만드는 것:** 여러 예매처의 항공편을 한 일정에 모으고, 구간별 체크인과 운임별 수하물 규정을 확인하는 웹사이트 「OnePass Check」
 - **이번에 하지 않을 것:** n8n, DB, 실제 예약번호 조회, 자동 체크인, 결제, 확인하지 못한 요금을 0원으로 표시하기
-- **만드는 방식:** Next.js(App Router), TypeScript, Tailwind CSS와 서버리스 항공편 조회를 사용한다. Vercel로 배포한다. 지금 공개된 시안은 Sites에 있는 이전 버전이다. 휴대폰 앱이 필요하면 웹을 다 만든 뒤 플러터로 감싼다.
+- **만드는 방식:** Next.js(App Router), TypeScript, Tailwind CSS와 서버리스 항공편 조회를 사용한다. Vercel로 배포한다. 지금 공개된 사이트는 ChatGPT Sites에 있고 저장소와 자동으로 맞춰지지 않는다. 휴대폰 앱이 필요하면 웹을 다 만든 뒤 플러터로 감싼다.
 - **DB:** 이 프로젝트는 DB를 쓰지 않는다. 나중에 꼭 필요해지면 PostgreSQL(Neon 또는 Supabase)만 쓴다. 수하물 규정은 `onepass-flight/data/`의 JSON에 있고 여행은 브라우저에 저장한다.
 
 ## 폴더 지도
