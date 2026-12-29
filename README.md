@@ -4,7 +4,7 @@
 > 서비스 이름: **OnePass Check**
 
 ## 한 줄 소개
-항공편을 따로 예약한 자유여행자가 구간마다 다른 체크인과 수하물 규정을 편명·날짜·좌석만 넣고 한 화면에서 확인한다
+OnePass Check는 여러 곳에서 예매한 항공편을 한곳에 모아 일정과 체크인 시간을 확인하고, 구간별 수하물 규정을 비교하는 웹사이트입니다.
 
 ## 시연 영상
 
@@ -80,7 +80,7 @@
 
 | GitHub 아이디 | 주도한 분야 | 주요 기여 |
 |---|---|---|
-| [Cho000000](https://github.com/Cho000000) | 서비스 기획·UI/UX | 여러 예매처의 항공편을 한 일정에 모으는 서비스 기획, 편명 기반 조회와 여행 전·여행 중 사용 흐름 설계, 화면 디자인, 유럽 6구간 수하물 비교 구현, 항공사 8곳의 규정 점검과 체크인 안내 보완 |
+| [Cho000000](https://github.com/Cho000000) | 서비스 기획·UI/UX | 한 달간 유럽을 여행하며 겪은 불편에서 출발해 서비스 기획을 주도했습니다. 편명 기반 조회와 여행 전·여행 중 사용 흐름을 설계하고, 가방 크기 그림과 다음 항공편 강조 화면을 구현했습니다. 유럽 6구간의 수하물 비교 로직과 체크인 안내를 보완하고, 항공사 8곳의 규정을 점검했습니다. 공개 사이트 빌드 오류를 해결하고 사용법 영상과 실제 조회 시연을 제작했습니다. |
 | [User-0ho](https://github.com/User-0ho) | 데이터·로직 개발 | 기획 지원과 초기 HTML 시안 제작, 항공편 조회 로직 구현, 항공사별 수하물 규정의 JSON 분리와 규정 API 개발, 국내선 체크인 기준 정리, 아시아 항공사 4곳 추가, 발표자료와 시연 영상 제작 |
 
 > 실명·연락처는 적지 않습니다(GitHub 아이디만).
@@ -148,6 +148,88 @@ npx --yes pnpm@11 dev
 - **검사:** `onepass-flight/`에서 자동 테스트 13종은 `npx --yes pnpm@11 test`, 타입 검사는 `npx --yes pnpm@11 run typecheck`, 빌드는 `npx --yes pnpm@11 run build`로 실행합니다.
 
 PR별로 바꾼 이유와 확인 결과는 [개발 기록](docs/5-spec/history.md), 실패와 수정 과정은 [실행 기록](logs/run-log.md)에 있습니다.
+
+## 만들어 온 과정
+
+한 달간 유럽을 여행하면서 여러 예매처에서 구매한 항공권을 확인하려고 항공사 사이트를 반복해서 찾아야 했습니다. 짐을 쌀 때는 구간마다 수하물 규정이 달랐고, 출발 전에는 체크인 마감도 다시 확인해야 했습니다. 이 경험에서 출발해 여행 전에는 전체 일정과 공통 수하물 기준을, 여행 중에는 다음 항공편과 체크인 마감을 먼저 보여 주도록 기획했습니다.
+
+### 단계별 흐름
+
+| 언제 | 만든 것 | 바뀐 점과 이유 | 자료 |
+|---|---|---|---|
+| 12/22 | 첫 시안과 기획안 | 경유 여행에서 겪은 불편에서 출발했습니다. 카메라로 물품을 찍어 항공사별 규정을 비교하는 화면이었습니다. | [첫 화면](https://daboyeo.oqoq.ai/v/cqRzvNRw) · [기획안 PDF](docs/1-plan/OnePass_Check_기획안.pdf) · PR [1](https://github.com/smu-x2-2026/team-15/pull/1), [3](https://github.com/smu-x2-2026/team-15/pull/3)~[6](https://github.com/smu-x2-2026/team-15/pull/6) |
+| 12/23 | 규정 자동 수집 실험 | n8n으로 제주항공 무료 위탁 표를 모아 봤습니다. 발표 피드백에 따라 운영에는 쓰지 않았습니다. | [실행 기록](logs/run-log.md) |
+| 12/28 오전 | 웹 개발판 v4~v6 | 카메라를 빼고 예약번호와 전자항공권 PDF로 일정을 만드는 방식으로 바꿨습니다. | [v6 화면 파일](prototype/OnePass_Check_v6.html) |
+| 12/28 오후 | 실행 앱 | 예약번호 조회는 항공사마다 제한이 커서 **항공편명·날짜·좌석**을 넣는 방식으로 바꿨습니다. 실제 항공편 조회, 가방 크기 그림, 지금 탈 항공편 강조, 유럽 6구간 비교를 넣었습니다. | PR [7](https://github.com/smu-x2-2026/team-15/pull/7)~[17](https://github.com/smu-x2-2026/team-15/pull/17) · [팀원에게 넘긴 초기 코드](https://github.com/smu-x2-2026/team-15/tree/archive/cho-chatgpt-handoff) |
+| 12/29 오전~낮 | 항공사 17곳 | 항공사별 기내 합산 무게와 체크인 안내를 점검하고 아시아 4곳을 더했습니다. 공항 이동과 무료 위탁 문구를 알기 쉽게 고쳤습니다. | PR [18](https://github.com/smu-x2-2026/team-15/pull/18)~[30](https://github.com/smu-x2-2026/team-15/pull/30) · [항공사 점검](docs/5-spec/airline-review.md) |
+| 12/29 오후 | 새 디자인과 발표자료 | 여행 진행도와 첫 화면 3D 비행기를 넣고 화면을 정리했습니다. 이전 디자인 자료는 중간 발표용으로 보관했습니다. | PR [31](https://github.com/smu-x2-2026/team-15/pull/31)~[33](https://github.com/smu-x2-2026/team-15/pull/33) · [중간 발표 자료](docs/6-present/README.md) |
+| 12/29 오후 | 영상과 안내 | 처음 보는 사람도 알 수 있게 사용 가이드, 기능별 화면, 홍보 영상, 시연 영상을 만들었습니다. | PR [34](https://github.com/smu-x2-2026/team-15/pull/34)~[39](https://github.com/smu-x2-2026/team-15/pull/39) |
+
+### 써 보고 버린 방법
+
+| 버린 것 | 이유 |
+|---|---|
+| 카메라로 물품 인식 | 구간별 규정 비교를 먼저 완성하려고 뺐습니다. |
+| 예약번호 조회 | 항공사마다 규정과 공개 범위가 제한적이라 실제 예약은 조회하지 못했습니다. |
+| n8n과 Google Sheets | 발표 피드백에 따라 빼고, 규정은 앱 안의 파일로 옮겼습니다. |
+| 인천공항 운항 API | 만들어 둔 코드가 인천 출발편만 찾아서, 여러 공항을 찾는 AeroDataBox로 바꿨습니다. |
+
+더 자세한 내용은 [기술 선택 기록](docs/5-spec/tech-choice.md)에 있습니다.
+
+### 실패하고 고친 사례
+
+12/28에 새 기능을 `main`에 합쳤는데 공개 사이트에는 나오지 않았습니다. 앱의 일반 빌드만 확인하고 공개용 빌드는 확인하지 않은 것이 원인이었습니다. 공개용 빌드를 고치고(PR [16](https://github.com/smu-x2-2026/team-15/pull/16)) 같은 문제를 찾는 테스트를 추가했습니다. 화면은 정적 파일로 제공하고 항공편과 수하물 요청은 Worker에서 처리하도록 분리했습니다. 공개용 수하물 응답 46건이 앱과 일치하는지 확인했고, 유럽 6구간의 공통 기준은 PC와 가로 375px 화면에서 확인했습니다. 전체 과정은 [실행 기록](logs/run-log.md)에 있습니다.
+
+### PR 전체 목록
+
+<details>
+<summary>PR 1~39번 펼쳐 보기</summary>
+
+날짜는 `main`에 합친 날(한국 시간)이고, 제목은 GitHub에 올린 그대로입니다. 바꾼 이유와 확인 결과는 [개발 기록](docs/5-spec/history.md)에 있습니다.
+
+| PR | 날짜 | 제목 | 올린 사람 |
+|---|---|---|---|
+| [1](https://github.com/smu-x2-2026/team-15/pull/1) | 12/22 | 원패스 체크 HTML 시안 추가 | User-0ho |
+| [2](https://github.com/smu-x2-2026/team-15/pull/2) | 12/22 | 공유 이미지 고양이.webp 추가 (합치지 않고 닫음) | Cho000000 |
+| [3](https://github.com/smu-x2-2026/team-15/pull/3) | 12/22 | Move OnePass proposal to docs/1-plan | User-0ho |
+| [4](https://github.com/smu-x2-2026/team-15/pull/4) | 12/22 | 원패스 체크 기획안을 Custom Trip 버전으로 교체 | User-0ho |
+| [5](https://github.com/smu-x2-2026/team-15/pull/5) | 12/22 | 원패스 체크 기획안 PDF 추가 | Cho000000 |
+| [6](https://github.com/smu-x2-2026/team-15/pull/6) | 12/22 | docs: 원패스 체크 배포 링크 추가 | Cho000000 |
+| [7](https://github.com/smu-x2-2026/team-15/pull/7) | 12/28 | 제주항공 베이직 무료 위탁 문구 중복 수정 | Cho000000 |
+| [8](https://github.com/smu-x2-2026/team-15/pull/8) | 12/28 | feat: 실행 앱 추가, 편명·날짜·좌석 먼저 입력 | User-0ho |
+| [9](https://github.com/smu-x2-2026/team-15/pull/9) | 12/28 | refactor: 수하물 규정 숫자를 data/ JSON으로 분리 | User-0ho |
+| [10](https://github.com/smu-x2-2026/team-15/pull/10) | 12/28 | 최신 OnePass Check 시연 링크와 검증 기록 반영 | Cho000000 |
+| [11](https://github.com/smu-x2-2026/team-15/pull/11) | 12/28 | feat: 실제 항공편 조회와 수하물 규정 API 연결 | User-0ho |
+| [12](https://github.com/smu-x2-2026/team-15/pull/12) | 12/28 | feat: OpenAI로 제주항공 수하물 규정 이중 점검 | User-0ho |
+| [13](https://github.com/smu-x2-2026/team-15/pull/13) | 12/28 | feat: 내 가방으로 확인하기에 가방 크기 그림 추가 | Cho000000 |
+| [14](https://github.com/smu-x2-2026/team-15/pull/14) | 12/28 | feat: 여행 중 지금 탈 항공편 강조와 일정 줄 간격 정리 | Cho000000 |
+| [15](https://github.com/smu-x2-2026/team-15/pull/15) | 12/28 | feat: 국내 항공사 체크인 시간·공식 링크와 규정 점검 대상 추가 | User-0ho |
+| [16](https://github.com/smu-x2-2026/team-15/pull/16) | 12/28 | fix: 공개 시연 사이트 빌드가 멈추는 문제 수정 | Cho000000 |
+| [17](https://github.com/smu-x2-2026/team-15/pull/17) | 12/28 | 유럽 한 달 여행 6구간 수하물 비교 및 런던 공항 경로 수정 | Cho000000 |
+| [18](https://github.com/smu-x2-2026/team-15/pull/18) | 12/29 | 공통 기내 수하물에 개인 소지품 무게 확인 안내 추가 | Cho000000 |
+| [19](https://github.com/smu-x2-2026/team-15/pull/19) | 12/29 | 제주항공 기내 가방과 개인 소지품의 합산 무게 명시 | Cho000000 |
+| [20](https://github.com/smu-x2-2026/team-15/pull/20) | 12/29 | 대한항공 기내 수하물 합산 무게와 두 가지 크기 기준 명시 | Cho000000 |
+| [21](https://github.com/smu-x2-2026/team-15/pull/21) | 12/29 | 티웨이항공 기내 수하물 합산 무게와 크기 기준 명시 | Cho000000 |
+| [22](https://github.com/smu-x2-2026/team-15/pull/22) | 12/29 | 항공사 8곳 실제 운항 및 수하물 규정 점검 기록 | Cho000000 |
+| [23](https://github.com/smu-x2-2026/team-15/pull/23) | 12/29 | 유럽 5개 항공사 체크인 안내 보완 및 FR1275 예시 반영 | Cho000000 |
+| [24](https://github.com/smu-x2-2026/team-15/pull/24) | 12/29 | 진에어 국내선 체크인과 노선별 기내·위탁 수하물 기준 수정 | Cho000000 |
+| [25](https://github.com/smu-x2-2026/team-15/pull/25) | 12/29 | 8개 항공사 수하물 안내 보완 및 이지젯 U28784 예시 반영 | Cho000000 |
+| [26](https://github.com/smu-x2-2026/team-15/pull/26) | 12/29 | feat: 아시아 항공사 4곳 수하물·체크인 규정 추가 | User-0ho |
+| [27](https://github.com/smu-x2-2026/team-15/pull/27) | 12/29 | docs: 최종 발표자료와 기획 문서 보완 | User-0ho |
+| [28](https://github.com/smu-x2-2026/team-15/pull/28) | 12/29 | fix: 공항 이동과 무료 위탁 수하물 문구를 알기 쉽게 정리 | Cho000000 |
+| [29](https://github.com/smu-x2-2026/team-15/pull/29) | 12/29 | docs: 시연 영상, 실행 안내, PR별 개발 기록 추가 | User-0ho |
+| [30](https://github.com/smu-x2-2026/team-15/pull/30) | 12/29 | 항공사 이름 한국어 통일, 아시아 4곳 실제 조회, 발표자료 갱신 | User-0ho |
+| [31](https://github.com/smu-x2-2026/team-15/pull/31) | 12/29 | docs: 조원 역할과 링크, 단계별 개발 기록 정리 | User-0ho |
+| [32](https://github.com/smu-x2-2026/team-15/pull/32) | 12/29 | feat: 화면 디자인 정리, 여행 진행도와 첫 화면 3D 비행기 추가 | Cho000000 |
+| [33](https://github.com/smu-x2-2026/team-15/pull/33) | 12/29 | docs: 새 디자인으로 발표 PDF·시연 영상·HTML 교체, 이전 자료 보관 | User-0ho |
+| [34](https://github.com/smu-x2-2026/team-15/pull/34) | 12/29 | docs: README에 45초 사용법 영상 추가 | Cho000000 |
+| [35](https://github.com/smu-x2-2026/team-15/pull/35) | 12/29 | docs: README 기능별 설명을 움직이는 화면으로 교체 | Cho000000 |
+| [36](https://github.com/smu-x2-2026/team-15/pull/36) | 12/29 | README 조원 역할과 공동 작업 정리 | Cho000000 |
+| [37](https://github.com/smu-x2-2026/team-15/pull/37) | 12/29 | README 링크와 체험·실행 안내 최신화 | Cho000000 |
+| [38](https://github.com/smu-x2-2026/team-15/pull/38) | 12/29 | docs: 20초 홍보 영상 추가 | User-0ho |
+| [39](https://github.com/smu-x2-2026/team-15/pull/39) | 12/29 | docs: 20초 시연 영상을 README 맨 위에 추가 | Cho000000 |
+
+</details>
 
 ## 알려진 한계
 
