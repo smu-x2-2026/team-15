@@ -1,0 +1,16 @@
+# 항공사별 실제 조회 및 규정 점검
+
+공개 버전 24, main 7414f09 기준. 2026년 12월 29일 출발편을 공개 항공편 API에서 조회한 뒤 같은 노선과 운임으로 수하물 API를 확인했다. 시간은 출발지 현지 예정 시각이다. 체크인 안내는 lib/check-in-rules.ts와 공식 페이지를 대조했다. 아래 결과는 조회한 운임에 한정하며 승객별 예외와 실제 발권 내역은 확인하지 않았다.
+
+| 항공편·운임 | 온라인 체크인 | 기내·무료 위탁 확인 결과 |
+|---|---|---|
+| 이스타 ZE201 김포→제주 06:45 일반 | 24시간 전~35분 전 일치 | 1개 10kg, 위탁 15kg·203cm. 공식 안내에 세 변 합 115cm와 핸드백 등 추가 품목이 있다. 일반 운임 행은 재확인 필요. [체크인](https://main.eastarjet.com/service-guide/online-check-in) [휴대](https://main.eastarjet.com/service-guide/baggage/carry-on) [위탁](https://main.eastarjet.com/service-guide/baggage/checked) |
+| 에어로케이 RF609 청주→제주 14:10 Standard | 24시간 전~35분 전 일치 | 1개 10kg, 55×40×20cm, 위탁 20kg·203cm 일치. 추가 물품 합산과 세 변 합 115cm를 명시할 필요가 있다. [체크인](https://www.aerok.com/ko-KR/boarding/check-in-guide) [휴대](https://www.aerok.com/ko-KR/travel-preparation/carry-on-baggage) [위탁](https://www.aerok.com/ko-KR/travel-preparation/checked-baggage) |
+| 에어프레미아 YP101 인천→로스앤젤레스 13:20 Standard | 예매 후~90분 전, 탑승권 24시간 전 발급 일치 | 가방 1개와 개인 휴대품 1개 합계 10kg, 위탁 2개 각 23kg·158cm 일치. 합산 대상 명시 필요. [체크인](https://www.airpremia.com/a/ko/inflight/class-service/ey) [수하물](https://www.airpremia.com/a/ko/support/baggage/free-baggage) |
+| 에어프랑스 AF1124 파리→리스본 20:45 Light | 30시간 전부터, 앱 시간 미지원 | 12kg 합계, 55×35×25cm 및 개인 가방 40×30×15cm 일치. API는 위탁 미포함. Light 전용 위탁 표는 미확인. [체크인](https://wwws.airfrance.fr/en/check-in) [수하물](https://wwws.airfrance.fr/en/information/bagages/bagage-cabine-soute) |
+| 이지젯 U28784 프라하→게트윅 16:45 Standard | 30일 전~2시간 전, 앱 시간 미지원 | 작은 가방 1개 45×36×20cm·15kg 일치. API는 위탁 미포함. 직접 들어 올릴 수 있어야 한다. [체크인](https://www.easyjet.com/en/help/booking-and-check-in/check-in) [수하물](https://www.easyjet.com/en/help/baggage/cabin-bags) |
+| 라이언에어 FR1275 스탠스테드→포르투 16:35 Basic | 좌석 사전 지정 시 60일 전부터, 무작위 배정 시 72시간 전~2시간 전. 앱 시간 미지원 | 개인 가방 1개 40×30×20cm 일치. 별도 무게는 미확인. API는 위탁 미포함. [체크인](https://help.ryanair.com/hc/en-gb/articles/12888949622417-When-can-I-check-in) [수하물](https://help.ryanair.com/hc/en-gb/articles/12888036565521-Ryanair-s-Bag-Policy) |
+| TAP TP1036 리스본→바르셀로나 14:20 Classic | 36시간 전부터, 마감 미확인. 앱 시간 미지원 | 기내 10kg·55×40×25cm, 개인 2kg·40×30×15cm, 위탁 1개 23kg 일치. API의 위탁 158cm는 추가 확인 필요. [체크인](https://www.flytap.com/en-gb/help/frequently-asked-questions?topicName=Gerir+reserva) [휴대](https://www.flytap.com/en-co/information/baggage/hand-baggage) [운임](https://www.flytap.com/en-us/bookings/tap-fares) |
+| LOT LO97 바르샤바→인천 11:50 Standard | 36시간 전~2시간 전, 앱 시간 미지원 | 기내 8kg·55×40×23cm, 개인 2kg·40×35×12cm, 위탁 1개 23kg·158cm 기준 확인. [체크인](https://www.lot.com/in/en/journey/information-checkin/web-check-in) [수하물](https://www.lot.com/in/en/journey/baggage/long-haul-baggage) |
+
+제공처에서 U28990을 찾지 못했고 LO438은 여러 구간이 반환됐다. FR8345는 마드리드→크라쿠프로 조회돼 지원 노선에 맞는 편으로 바꿨다. 유럽 예시의 편명과 노선은 별도 검토가 필요하다.
