@@ -1,0 +1,15 @@
+{
+  "code": "VN",
+  "name": "베트남항공",
+  "scope": "한국–베트남 직항 일반석",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-29",
+  "sources": {
+    "baggage": "https://www.vietnamairlines.com/us/en/travel-information/baggage/baggage-allowance-hand-baggage",
+    "checked": "https://www.vietnamairlines.com/kh/en/travel-information/baggage/baggage-allowance-checked-baggage"
+  },
+  "carryOn": { "count": 1, "height": 56, "width": 36, "depth": 23, "personalCm": [40, 30, 15] },
+  "checked": { "sumCm": 158 },
+  "fares": [{ "id": "economy", "label": "일반석", "cabinKg": 10, "checkedPieces": 1, "perBagKg": 23 }],
+  "note": "기내 무게는 가방과 개인 소지품을 합친 값이에요. 무료 위탁은 운임에 따라 달라질 수 있으니 항공권에서 확인하세요."
+}

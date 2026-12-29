@@ -1,0 +1,19 @@
+{
+  "code": "VJ",
+  "name": "비엣젯항공",
+  "scope": "한국–베트남 직항",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-29",
+  "sources": {
+    "baggage": "https://www.vietjetair.com/en/pages/baggage-service-1608369253127",
+    "fares": "https://www.vietjetair.com/en/pages/fare-rules-1607053453722"
+  },
+  "carryOn": { "count": 1, "height": 56, "width": 36, "depth": 23, "personalCm": [30, 20, 10] },
+  "checked": { "sumCm": null },
+  "fares": [
+    { "id": "eco", "label": "Eco", "cabinKg": 7, "checkedKg": 0 },
+    { "id": "deluxe", "label": "Deluxe", "cabinKg": 7, "checkedKg": 20 },
+    { "id": "skyboss", "label": "SkyBoss", "cabinKg": 10, "checkedKg": 30 }
+  ],
+  "note": "기내 무게는 가방과 개인 소지품을 합친 값이에요. 노트북 가방은 40 × 30 × 10 cm까지 돼요. 위탁 가방 하나는 32 kg, 119 × 119 × 81 cm 이내여야 해요. 타이 비엣젯(VZ)은 규정이 달라요."
+}

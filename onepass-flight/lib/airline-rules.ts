@@ -14,7 +14,11 @@ import * as easyJet from "../data/airlines/U2.json";
 import * as ryanair from "../data/airlines/FR.json";
 import * as tap from "../data/airlines/TP.json";
 import * as lot from "../data/airlines/LO.json";
-export {easyJet,ryanair,tap,lot};
+import * as vietjet from "../data/airlines/VJ.json";
+import * as vietnam from "../data/airlines/VN.json";
+import * as singapore from "../data/airlines/SQ.json";
+import * as peach from "../data/airlines/MM.json";
+export {easyJet,ryanair,tap,lot,vietjet,vietnam,singapore,peach};
 
 export { common, jejuAir, airFrance, koreanAir, jinAir, asiana, trinity, eastar, aeroK, airPremia, unconfirmed };
 export const won = (price: number) => price.toLocaleString("en-US") + "원";
@@ -27,5 +31,6 @@ export const trinityCabinSize = `세 변 합 ${trinity.carryOn.sumCm}cm 이내 �
 export const koreanCabinSize = `세 변 합 ${koreanAir.carryOn.sumCm}cm 이내 또는 ${[
   common.cabinHeightCm, koreanAir.carryOn.width, koreanAir.carryOn.depth,
 ].join("×")}cm 이내 · 손잡이와 바퀴 포함`;
-export const cabinSize = (rule: { height?:number; width: number; depth: number }) =>
-  `${rule.height ?? common.cabinHeightCm} × ${rule.width} × ${rule.depth} cm`;
+// Some airlines publish only the sum of the three sides, so no side limits are shown for them.
+export const cabinSize = (rule: { height?:number; width: number; depth: number; sumOnlyCm?:number }) =>
+  rule.sumOnlyCm ? `세 변 합 ${rule.sumOnlyCm} cm` : `${rule.height ?? common.cabinHeightCm} × ${rule.width} × ${rule.depth} cm`;

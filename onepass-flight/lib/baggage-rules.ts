@@ -1,6 +1,6 @@
 import { policy } from "./extra-airlines";
 import type { Flight } from "./flight";
-import { airFrance, common, jejuAir } from "./airline-rules";
+import { airFrance, cabinSize, common, jejuAir } from "./airline-rules";
 import { koreanAirAllowance, koreanAirFares, isKoreanAirFlight } from "./korean-air-baggage";
 
 export const jejuAirFares = jejuAir.fares;
@@ -24,7 +24,7 @@ export type Limits = {
   count: number; kg: number; personalItem: boolean; width: number; depth: number;
   pieces: number; total: number; perBag: number; brazil?: boolean; holdSize?: number|null; eachCabin?: number; unverifiedPersonal?: boolean; provisional?:boolean; personalCm?: number[];
   height?:number; personalKg?:number; separateWeights?:boolean;
-  cabinSumCm?:number; personalSumCm?:number; personalGuidance?:string; includesPersonalWeight?:boolean;
+  sumOnlyCm?:number; cabinSumCm?:number; personalSumCm?:number; personalGuidance?:string; includesPersonalWeight?:boolean;
 };
 
 export function options(f: Flight) {
@@ -80,9 +80,10 @@ export function summarize(rules: Limits[]) {
   const single = rules.length === 1 ? rules[0] : undefined;
   const cabin = count ? `기내 가방 ${count}개 · ${separate ? "가방" : "합계"} ${kg} kg 이내` :
     "개인 소지품 1개만" + (personalKg < Infinity ? ` · ${personalKg} kg 이내` : " · 무게 확인 필요");
-  const size = count ? `가방당 ${height} × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
   const cabinSum = single?.cabinSumCm ? ` · 세 변 합 ${single.cabinSumCm}cm 이내` : "";
   const personalSum = single?.personalSumCm ? ` · 세 변 합 ${single.personalSumCm}cm 이내` : "";
+  const sumsOnly = rules.flatMap(r=>r.sumOnlyCm ? [r.sumOnlyCm] : []);
+  const size = count ? sumsOnly.length===rules.length ? `가방당 세 변 합 ${Math.min(...sumsOnly)} cm 이내` : `가방당 ${height} × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
   const personalWeight = count && separate && Number.isFinite(personalKg) ? ` · ${personalKg} kg 이내` : "";
   const personalCount = count && rules.every(r => r.separateWeights && r.personalKg == null)
     ? " 1개 추가 가능" : count ? " 1개" : "";
@@ -103,7 +104,7 @@ export function summarize(rules: Limits[]) {
     else if (count) {
       if (r.count === count && rules.some(o => o.count > count)) notes.push(`기내 가방 ${count}개 제한`);
       if (r.kg === kg && rules.some(o => o.kg > kg)) notes.push(`기내 합계 ${kg} kg 제한`);
-      if (rules.some(o => o.width > r.width || o.depth > r.depth || (o.height??common.cabinHeightCm) > (r.height??common.cabinHeightCm))) notes.push(`기내 ${r.height??common.cabinHeightCm} × ${r.width} × ${r.depth} cm 이내`);
+      if (rules.some(o => o.width > r.width || o.depth > r.depth || (o.height??common.cabinHeightCm) > (r.height??common.cabinHeightCm))) notes.push(`기내 ${cabinSize(r)} 이내`);
       if (!r.unverifiedPersonal && !r.personalItem && rules.some(o => o.personalItem)) notes.push("개인 소지품 별도 허용 없음");
     }
     if (separate && r.personalKg===personalKg && rules.length>1) notes.push(`개인 소지품 ${personalKg} kg 제한`);

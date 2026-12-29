@@ -43,7 +43,8 @@ export function assess(segment:Segment, bags:Bag[], cabin:boolean) {
       if (rule.eachCabin && +b.kg>rule.eachCabin && rule.count>1) notes.push(`가방 ${b.n} 개당 ${rule.eachCabin} kg 초과`);
       const [x,y,z] = b.sides;
       if (isKoreanAirFlight(f) && sum(b.sides)<=koreanAir.carryOn.sumCm) continue;
-      if (x>(rule.height??common.cabinHeightCm) || y>rule.width || z>rule.depth) notes.push(`가방 ${b.n} 크기 초과 · ${cabinSize(rule)} 기준`);
+      if (rule.sumOnlyCm && sum(b.sides)<=rule.sumOnlyCm) continue;
+      if (rule.sumOnlyCm || x>(rule.height??common.cabinHeightCm) || y>rule.width || z>rule.depth) notes.push(`가방 ${b.n} 크기 초과 · ${cabinSize(rule)} 기준`);
     }
     if (personal && !notes.length) personalNote = `가방 ${personal.n}은 개인 소지품으로 계산`;
   } else {

@@ -1,0 +1,20 @@
+{
+  "code": "SQ",
+  "name": "싱가포르항공",
+  "scope": "한국–싱가포르 직항 일반석",
+  "verifiedAt": null,
+  "aiCheckedAt": "2026-12-29",
+  "sources": {
+    "baggage": "https://www.singaporeair.com/en_UK/hr/travel-info/baggage/cabin-baggage/",
+    "checked": "https://www.singaporeair.com/en_UK/gr/travel-info/baggage/checked-baggage/"
+  },
+  "carryOn": { "count": 1, "sumCm": 115, "width": 40, "depth": 20, "personalCm": [40, 30, 10], "separateWeights": true },
+  "checked": { "sumCm": null },
+  "fares": [
+    { "id": "lite", "label": "일반석 · Lite", "cabinKg": 7, "checkedKg": 25 },
+    { "id": "value", "label": "일반석 · Value", "cabinKg": 7, "checkedKg": 25 },
+    { "id": "standard", "label": "일반석 · Standard", "cabinKg": 7, "checkedKg": 30 },
+    { "id": "flexi", "label": "일반석 · Flexi", "cabinKg": 7, "checkedKg": 30 }
+  ],
+  "note": "기내 가방과 별도로 핸드백이나 노트북 가방 등 1개를 가져갈 수 있어요. 위탁은 여러 개로 나눠도 되지만 합계 무게를 넘으면 안 돼요."
+}

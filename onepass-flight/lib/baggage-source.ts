@@ -1,12 +1,12 @@
 import type { Flight } from "./flight";
-import { easyJet, ryanair, tap, lot } from "./airline-rules";
+import { easyJet, ryanair, tap, lot, vietjet, vietnam, singapore, peach } from "./airline-rules";
 import { aeroK, airFrance, airPremia, asiana, eastar, jejuAir, jinAir, koreanAir, trinity } from "./airline-rules";
 import { isAirFranceLisbon } from "./baggage-rules";
 import { carrier, korean } from "./extra-airlines";
 import { isKoreanAirFlight } from "./korean-air-baggage";
 
 type Source = { code:string; name:string; verifiedAt:string|null; aiCheckedAt:string|null; sources:Record<string,string> };
-const byCode:Record<string,Source> = {OZ:asiana,LJ:jinAir,TW:trinity,ZE:eastar,RF:aeroK,YP:airPremia,"7C":jejuAir,U2:easyJet,FR:ryanair,TP:tap,LO:lot};
+const byCode:Record<string,Source> = {OZ:asiana,LJ:jinAir,TW:trinity,ZE:eastar,RF:aeroK,YP:airPremia,"7C":jejuAir,U2:easyJet,FR:ryanair,TP:tap,LO:lot,VJ:vietjet,VN:vietnam,SQ:singapore,MM:peach};
 
 export function airlineSource(f:Flight):Source|null {
   const code = carrier(f);
