@@ -4,6 +4,7 @@ import { isJejuAirDomestic } from "./baggage-rules";
 
 export type CheckInRule = {
   opens: number | null;
+  reservedSeatOpens?: number;
   closesOnline: number | null;
   closesCounter: number | null;
   typicalCounter?: boolean;

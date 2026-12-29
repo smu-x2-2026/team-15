@@ -30,6 +30,8 @@ const sites:Record<string,[string,string]> = {
   KE:["대한항공","https://www.koreanair.com/check-in"],
   "7C":["제주항공","https://wcc.jejuair.net/ko/ibe/checkin/viewCheckin.do"],
   AF:["에어프랑스","https://wwws.airfrance.fr/en/check-in"],
+  U2:["이지젯","https://www.easyjet.com/en/help/booking-and-check-in/check-in"],
+  FR:["라이언에어","https://help.ryanair.com/hc/en-gb/articles/12888949622417-When-can-I-check-in"],
   BA:["영국항공","https://www.britishairways.com/travel/olcilandingpageauthreq/public/en_us"],
   LO:["LOT","https://www.lot.com/us/en/check-in"],
   TP:["TAP","https://www.flytap.com/en-us/check-in-information"],
@@ -46,5 +48,5 @@ export function officialCheckIn(f:Flight) {
   const code=f.number.toUpperCase().replace(/\s/g,"").match(/^([A-Z]{3}|[A-Z0-9]{2})\d/)?.[1]??"";
   const airline=aliases[code]??code;
   const site=sites[airline];
-  return site ? {name:site[0],href:site[1],guide:["TP","LJ","ZE"].includes(airline)} : null;
+  return site ? {name:site[0],href:site[1],guide:["TP","LJ","ZE","U2","FR"].includes(airline)} : null;
 }

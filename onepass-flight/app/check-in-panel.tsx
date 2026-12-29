@@ -7,7 +7,7 @@ import { lowCostCheckIn, type CheckInRule } from "../lib/check-in-rules";
 const koreanOnline = "https://www.koreanair.com/contents/plan-your-travel/check-in/self-check-in/online-check-in";
 const koreanCounter = "https://www.koreanair.com/contents/plan-your-travel/check-in/counter-check-in/airport-counter";
 const jejuGuide = "https://www.jejuair.net/ko/linkService/fastProcedure/guide.do?index=2";
-const airFranceOnline = "https://wwws.airfrance.fr/en/information/aeroport/enregistrement";
+const airFranceOnline = "https://wwws.airfrance.fr/en/check-in";
 const parisCounter = "https://wwws.airfrance.fr/fr-fr/vols-de-paris";
 
 export function checkInRule(flight: Flight): CheckInRule | null {
@@ -15,33 +15,34 @@ export function checkInRule(flight: Flight): CheckInRule | null {
   const route = flight.departure.code+"-"+flight.arrival.code;
   const number = flight.number.replace(/\s/g,"").toUpperCase();
   const note = "마감 시각과 탑승권 발급 조건은 항공사 예약 내역에서 확인하세요.";
-  if (/^(U2|EZY|EJU|EZS)\d/.test(number) && route==="PRG-LGW") return {
+  if (/^(U2|EZY|EJU|EZS)\d/.test(number)) return {
     opens:30*24*60, closesOnline:120, closesCounter:null, note,
     links:[{href:"https://www.easyjet.com/en/help/booking-and-check-in/check-in",label:"이지젯 체크인 안내"}],
   };
-  if (/^(FR|RYR)\d/.test(number) && route==="STN-OPO") return {
-    opens:null, closesOnline:120, closesCounter:null,
-    note:"좌석을 미리 지정했다면 출발 60일 전부터, 무작위 배정은 72시간 전부터 체크인할 수 있어요.",
-    links:[{href:"https://help.ryanair.com/hc/en-us/articles/12888949622417-When-can-I-check-in",label:"라이언에어 체크인 안내"}],
+  if (/^(FR|RYR)\d/.test(number)) return {
+    opens:72*60, reservedSeatOpens:60*24*60, closesOnline:120, closesCounter:null,
+    note:"왕복 좌석을 미리 지정했다면 두 항공편 모두 출발까지 60일 이내여야 해요. 온라인 체크인을 놓치면 공항에서 수수료가 부과될 수 있어요.",
+    links:[{href:"https://help.ryanair.com/hc/en-gb/articles/12888949622417-When-can-I-check-in",label:"라이언에어 체크인 안내"}],
   };
   if (/^(BA|BAW)\d/.test(number) && route==="PRG-LHR") return {
     opens:1440, closesOnline:null, closesCounter:null, note,
     links:[{href:"https://www.britishairways.com/content/en/us/information/checking-in-and-boarding/checking-in.html",label:"영국항공 체크인 안내"}],
   };
-  if (/^(TP|TAP)\d/.test(number) && ["LHR-LIS","LIS-MAD","LHR-OPO","LIS-BCN"].includes(route)) return {
-    opens:2160, closesOnline:null, closesCounter:null, note,
+  if (/^(TP|TAP)\d/.test(number) && ["LHR-LIS","LIS-MAD","LHR-OPO","LIS-BCN","LGW-OPO"].includes(route)) return {
+    opens:2160, closesOnline:null, closesCounter:45,
+    note:"공항 수속과 수하물 위탁은 출발 45분 전에 마감돼요. 온라인 마감은 예약 내역에서 확인하세요.",
     links:[{href:"https://www.flytap.com/en-gb/check-in-information",label:"TAP 체크인 안내"}],
   };
   if (/^(LO|LOT)\d/.test(number) && ["MAD-WAW","BCN-WAW","WAW-ICN"].includes(route)) return {
     opens:2160, closesOnline:120, closesCounter:null, note,
-    links:[{href:"https://www.lot.com/us/en/journey/information-checkin/web-check-in",label:"LOT 체크인 안내"}],
+    links:[{href:"https://www.lot.com/pl/en/journey/information-checkin/web-check-in",label:"LOT 체크인 안내"}],
   };
   if (isJejuAirDomestic(flight)) return {
     opens: 24 * 60, closesOnline: 30, closesCounter: 30,
     note: "모바일 탑승권을 발급받지 못하면 공항 키오스크 또는 카운터에서 발급받으세요.",
     links: [{ href: jejuGuide, label: "제주항공 국내선 탑승 수속" }],
   };
-  if (isAirFranceLisbon(flight)) {
+  if (isAirFranceLisbon(flight) || (/^(AF|AFR)\d/.test(number) && ["CDG-LIS","LIS-CDG"].includes(route))) {
     const fromParis = flight.departure.code === "CDG";
     return {
       opens: 30 * 60, closesOnline: null, closesCounter: fromParis ? 40 : null, typicalCounter: fromParis,
@@ -102,9 +103,10 @@ export function CheckInPanel({ segments, className, offset = 0 }: {
             </div>
             {rule ? <>
               <dl className="mt-3 grid gap-2 sm:grid-cols-3">
-                <Deadline label="온라인 체크인 시작" airport={flight.departure} minutes={rule.opens} />
+                {rule.reservedSeatOpens && <Deadline label="좌석 사전 지정 시 시작" airport={flight.departure} minutes={rule.reservedSeatOpens} />}
+                <Deadline label={rule.reservedSeatOpens ? "무작위 배정 시 시작" : "온라인 체크인 시작"} airport={flight.departure} minutes={rule.opens} />
                 <Deadline label="온라인 체크인 마감" airport={flight.departure} minutes={rule.closesOnline} />
-                <Deadline label="공항 수속 마감" airport={flight.departure} minutes={rule.closesCounter} typical={rule.typicalCounter} />
+                {!rule.reservedSeatOpens && <Deadline label="공항 수속 마감" airport={flight.departure} minutes={rule.closesCounter} typical={rule.typicalCounter} />}
               </dl>
               <p className="mt-3 text-sm leading-relaxed text-[#395766]">{rule.closesCounter!==null && "공항에서도 체크인할 수 있어요. "}{rule.note}
                 {flight.codeshare === null && " 표시된 항공사가 직접 운항하는 경우의 안내예요."}

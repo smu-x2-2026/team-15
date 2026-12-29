@@ -43,6 +43,8 @@ export function Upcoming({next,now,uncertain,href,simulated}:Props) {
   const planned=departureInstant(departure);
   const change=disruption(f);
   const state=uncertainCancel(f)||!Number.isFinite(planned)?"항공사 확인":checkInState(planned,now,rule?.opens??null,rule?.closesOnline??null);
+  const seatDependent = rule?.reservedSeatOpens && state==="시작 전" &&
+    now >= planned - rule.reservedSeatOpens * 60000;
   const dep=departure.scheduledLocal?.slice(0,16).replace("T"," ") ?? localTimeBeforeDeparture(departure,0);
   const deadline=(minutes:number|null)=>minutes===null?"항공사 확인":
     localTimeBeforeDeparture(departure,minutes)?.slice(5).replace("-","/") ?? minutesBeforeDeparture(minutes);
@@ -66,10 +68,11 @@ export function Upcoming({next,now,uncertain,href,simulated}:Props) {
     <div className="grid items-center gap-3 px-5 py-4 sm:px-8 lg:grid-cols-[1fr_auto_minmax(0,1.35fr)] lg:gap-x-8">
       <div>
         <h3 className="font-bold">온라인 체크인</h3>
-        <p className={state==="체크인 가능 시간"?"font-bold text-[#006859]":"font-bold text-[#994612]"}>{state}</p>
+        <p className={state==="체크인 가능 시간"?"font-bold text-[#006859]":"font-bold text-[#994612]"}>{seatDependent ? "좌석 사전 지정 시 체크인 가능" : state}</p>
       </div>
       {rule ? <dl className="grid grid-cols-2 gap-3 sm:gap-8">
-        <div><dt className="text-sm text-[#476476]">시작</dt><dd className="font-bold tabular-nums sm:text-lg">{deadline(rule.opens)}</dd></div>
+        {rule.reservedSeatOpens && <div><dt className="text-sm text-[#476476]">사전 지정 시 시작</dt><dd className="font-bold tabular-nums sm:text-lg">{deadline(rule.reservedSeatOpens)}</dd></div>}
+        <div><dt className="text-sm text-[#476476]">{rule.reservedSeatOpens ? "무작위 배정 시 시작" : "시작"}</dt><dd className="font-bold tabular-nums sm:text-lg">{deadline(rule.opens)}</dd></div>
         <div><dt className="text-sm text-[#476476]">마감</dt><dd className="font-bold tabular-nums sm:text-lg">{deadline(rule.closesOnline)}</dd></div>
       </dl> : <p className="text-sm">{f.codeshare?"공동운항편이에요. 실제 운항사에서 시간을 확인하세요.":"이 구간의 시간은 항공사 예약 내역에서 확인하세요."}</p>}
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold">
