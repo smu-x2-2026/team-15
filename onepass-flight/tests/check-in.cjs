@@ -37,8 +37,9 @@ for (const [number, from, to, expected] of [
 
 // Typed-in flights have no ICAO code and still get the domestic times.
 assert.deepEqual(times("ZE201", "GMP", "CJU", { departure: { code: "GMP", name: "" }, arrival: { code: "CJU", name: "" } }), [1440, 35, 30]);
-// Pages that could not be read: no times, and no link that was never opened.
-for (const number of ["LJ303", "BX8101", "RS901"]) assert.equal(times(number, "GMP", "CJU"), null, number);
+assert.deepEqual(times("LJ6403", "GMP", "CJU"), [1440, 30, 30]);
+assert.equal(times("LJ303", "ICN", "NRT"), null);
+for (const number of ["BX8101", "RS901"]) assert.equal(times(number, "GMP", "CJU"), null, number);
 for (const number of ["BX8101", "RS901"]) assert.equal(officialCheckIn(flight(number, "GMP", "CJU")), null, number);
 assert.equal(times("ZE201", "GMP", "CJU", { codeshare: true }), null);
 assert.equal(officialCheckIn(flight("ZE201", "GMP", "CJU", { codeshare: true })), null);

@@ -80,7 +80,9 @@ export function summarize(rules: Limits[]) {
     "개인 소지품 1개만" + (personalKg < Infinity ? ` · ${personalKg} kg 이내` : " · 무게 확인 필요");
   const size = count ? `가방당 ${height} × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
   const personalWeight = count && separate && Number.isFinite(personalKg) ? ` · ${personalKg} kg 이내` : "";
-  const extra = rules.some(r => r.unverifiedPersonal) ? "개인 소지품 별도 허용 여부는 항공권 확인" : !count || personal ? `개인 소지품${count ? " 1개" : ""} · ${personalSize} 이내${personalWeight}` : "개인 소지품도 가방 개수에 포함해 준비하세요.";
+  const personalCount = count && rules.every(r => r.separateWeights && r.personalKg == null)
+    ? " 1개 추가 가능" : count ? " 1개" : "";
+  const extra = rules.some(r => r.unverifiedPersonal) ? "개인 소지품 별도 허용 여부는 항공권 확인" : !count || personal ? `개인 소지품${personalCount} · ${personalSize} 이내${personalWeight}` : "개인 소지품도 가방 개수에 포함해 준비하세요.";
   const checked = noBag ? "무료 위탁 미포함" : [
     pieces < Infinity && `${pieces}개 · 개당 ${Math.min(perBag,total)} kg 이내`,
     total < Infinity && `총 ${total} kg 이내`,

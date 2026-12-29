@@ -104,14 +104,19 @@ export function policy(f:Flight) {
         ...checked(asiana.checked[domestic?"domestic":america?"americas":"international"])})};
   }
   if (code==="LJ") {
+    const {jejuAirports, jejuKg, personalCm, sumCm} = jinAir.domesticCarryOn;
+    const jejuRoute = [f.departure.code, f.arrival.code].includes("CJU") &&
+      jejuAirports.some(code => code === f.departure.code || code === f.arrival.code);
     const guam = airport==="GUM";
     const table = jinAir.checked[domestic?"domestic":guam||australia?"guamAustralia":"international"];
     const regular = asia || airport==="SIN" || airport==="CGK";
-    return {name:jinAir.name,source:domestic?ljSource:jinAir.sources.international,sourceLabel:domestic?"국내여객운송약관 제27조":"국제여객운송약관",
+    return {name:jinAir.name,source:domestic?ljSource:jinAir.sources.international,sourceLabel:domestic?"공식 무료 위탁 수하물 안내":"국제여객운송약관",
       region:domestic?"국내선":guam||australia?"괌·호주":"국제선",
       choices:jinAir.fares.filter(o=>(domestic||regular||guam||australia) && o.id in table),
-      note:domestic?"약관상 기본 휴대 가방 기준입니다. 추가 소지품과 위탁 크기는 항공사에서 확인하세요.":"일반석 공개 약관의 참고값입니다. 최신 약관은 항공권에 표시된 위탁 허용량과 크기를 우선하므로 예약 내역을 확인하세요.",
-      rule:(fare:string)=>({...base,...jinAir.carryOn,unverifiedPersonal:true,provisional:!domestic,
+      note:domestic?`기내 가방은 손잡이와 바퀴를 포함해 세 변 합 ${sumCm}cm 이내예요. 좌석 아래에 넣을 수 있는 노트북·서류 가방·핸드백 중 1개를 추가로 가져갈 수 있어요. 개인 소지품 무게 합산 여부는 항공사에 확인하세요.`:"일반석 공개 약관의 참고값입니다. 최신 약관은 항공권에 표시된 위탁 허용량과 크기를 우선하므로 예약 내역을 확인하세요.",
+      rule:(fare:string)=>({...base,...jinAir.carryOn,unverifiedPersonal:!domestic,provisional:!domestic,
+        ...(domestic && {personalItem:true, personalCm, separateWeights:true,
+          kg:jejuRoute ? jejuKg : jinAir.carryOn.kg}),
         ...checked({...table[fare as "economy"],sumCm:table.sumCm})})};
   }
   const central = ["UBN","ULN","TAS"].includes(airport) || /^(ZM|UTT)/.test(region);
