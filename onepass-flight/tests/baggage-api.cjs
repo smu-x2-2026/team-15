@@ -44,6 +44,15 @@ async function run() {
   }
   assert.equal((await trip("7C3101", "ICN", "RKSI", "GUM", "PGUM", "standard")).rule.holdSize, null);
   assert.match((await trip("YP731", "ICN", "RKSI", "NRT", "RJAA", "lite")).summary.personalItem, /50 × 30 × 20/);
+  const ze = await trip("ZE201", "GMP", "RKSS", "CJU", "RKPC", "regular");
+  const rf = await trip("RF609", "CJJ", "RKTU", "CJU", "RKPC", "standard");
+  const yp = await trip("YP101", "ICN", "RKSI", "LAX", "KLAX", "standard");
+  for (const answer of [ze, rf, yp]) assert.match(answer.summary.cabin, /세 변 합 115cm 이내/);
+  assert.match(ze.summary.personalItem, /핸드백.*추가 휴대 가능/);
+  assert.match(rf.summary.cabin, /추가 휴대품 · 합계 10kg/);
+  assert.match(yp.summary.cabin, /개인 휴대품 1개 · 합계 10kg/);
+  assert.match(yp.summary.personalItem, /세 변 합 100cm 이내/);
+  assert.match((await trip("LO97", "WAW", "EPWA", "ICN", "RKSI", "standard")).summary.cabin, /세 변 합 118cm 이내/);
 
   // Without a seat the API lists them. Known airports need no ICAO code.
   const jin = await trip("LJ6403", "GMP", "RKSS", "CJU", "RKPC", "economy");

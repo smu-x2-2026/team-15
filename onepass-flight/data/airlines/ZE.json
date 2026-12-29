@@ -8,7 +8,10 @@
     "checked": "https://main.eastarjet.com/service-guide/baggage/checked",
     "carryOn": "https://main.eastarjet.com/service-guide/baggage/carry-on"
   },
-  "carryOn": { "count": 1, "kg": 10, "width": 40, "depth": 20 },
+  "carryOn": {
+    "count": 1, "kg": 10, "width": 40, "depth": 20, "cabinSumCm": 115,
+    "personalGuidance": "핸드백·소형 전자기기 등 추가 휴대 가능 · 개수와 크기는 항공사 확인"
+  },
   "fares": [
     { "id": "special", "label": "특가" },
     { "id": "discount", "label": "할인" },
@@ -19,6 +22,6 @@
     "domestic": { "special": 15, "discount": 15, "regular": 15 },
     "international": { "special": 0, "discount": 15, "regular": 15 }
   },
-  "note": "핸드백 같은 소지품은 추가로 들 수 있지만 크기 기준은 공식 페이지에 없어요. 국제선 특가는 일부 행사에만 위탁이 포함되니 예약 내역을 확인하세요.",
+  "note": "기내 가방은 선반이나 좌석 아래에 보관할 수 있어야 해요. 국제선 특가는 일부 행사에만 위탁이 포함되니 예약 내역을 확인하세요.",
   "crossCheckedAt": "2026-12-28"
 }

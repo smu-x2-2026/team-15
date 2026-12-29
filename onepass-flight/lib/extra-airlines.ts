@@ -14,7 +14,7 @@ function europeanPolicy(f:Flight, code:keyof typeof european) {
   const covered = routes[code].includes(from+"-"+to) || routes[code].includes(to+"-"+from);
   const {cm,kg,personalCm,personalKg} = data.carryOn;
   return {
-    name:data.name, source:data.sources.baggage, sourceLabel:"공식 수하물 안내",
+    name:data.name, source:code==="LO" && [from,to].includes("ICN") ? lot.sources.longHaul : data.sources.baggage, sourceLabel:"공식 수하물 안내",
     region:from+" → "+to, choices:covered ? data.fares : [], note:data.note,
     rule:(fare:string)=>{
       const selected = data.fares.find(item=>item.id===fare)!;
@@ -24,6 +24,7 @@ function europeanPolicy(f:Flight, code:keyof typeof european) {
         personalKg:personalKg ?? undefined, separateWeights:true,
         total:Infinity, pieces:selected.checkedPieces, perBag:data.checked.perBagKg ?? Infinity,
         holdSize:data.checked.sumCm,
+        ...(code==="LO" && {cabinSumCm:lot.carryOn.cabinSumCm}),
       };
     },
   };
@@ -88,10 +89,10 @@ export function policy(f:Flight) {
     // The allowance differs by region, so an unknown airport gets no answer.
     const known = !domestic && other && (region || america || asia);
     const table:Record<string,{pieces:number;perBagKg:number}> = airPremia.checked[america?"americas":"other"];
-    const {width,depth,personalCm,economy,wide} = airPremia.carryOn;
+    const {width,depth,personalCm,cabinSumCm,personalSumCm,economy,wide} = airPremia.carryOn;
     return {name:airPremia.name,source:airPremia.sources.baggage,sourceLabel:"공식 무료 수하물 안내",
       region:america?"미주":"미주 외 국제선",choices:known?airPremia.fares:[],note:airPremia.note,
-      rule:(fare:string)=>({...base,width,depth,personalCm,...(fare==="wide"?wide:economy),
+      rule:(fare:string)=>({...base,width,depth,personalCm,cabinSumCm,personalSumCm,...(fare==="wide"?wide:economy),
         pieces:table[fare].pieces,perBag:table[fare].perBagKg,holdSize:airPremia.checked.sumCm})};
   }
   if (code==="OZ") {

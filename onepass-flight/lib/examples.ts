@@ -29,7 +29,7 @@ const waw = airport("WAW","EPWA","바르샤바",52.17,20.97);
 export const examples = [
   {name:"유럽 한 달 여행",route:"인천 출발 · 항공편 6개",legs:[
     example("KE901","Korean Air","economy",icn,cdg,"2027-04-01","12:05+09:00","18:30+02:00"),
-    example("U28990","easyJet","standard",prg,lgw,"2027-04-12","11:00+02:00","12:10+01:00"),
+    example("U28784","easyJet","standard",prg,lgw,"2027-04-12","20:35+02:00","21:45+01:00"),
     example("FR1275","Ryanair","basic",stn,opo,"2027-04-18","08:10+01:00","10:35+01:00"),
     example("TP1036","TAP Air Portugal","classic",lis,bcn,"2027-04-24","14:00+01:00","16:55+02:00"),
     example("LO438","LOT Polish Airlines","standard",bcn,waw,"2027-04-30","10:30+02:00","13:35+02:00"),

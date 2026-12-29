@@ -8,7 +8,11 @@
     "checked": "https://www.aerok.com/ko-KR/travel-preparation/checked-baggage",
     "carryOn": "https://www.aerok.com/ko-KR/travel-preparation/carry-on-baggage"
   },
-  "carryOn": { "count": 1, "kg": 10, "width": 40, "depth": 20 },
+  "carryOn": {
+    "count": 1, "kg": 10, "width": 40, "depth": 20, "cabinSumCm": 115,
+    "personalGuidance": "노트북·태블릿·작은 핸드백 등 추가 휴대 가능 · 기내 가방과 무게 합산",
+    "includesPersonalWeight": true
+  },
   "fares": [
     { "id": "standard", "label": "Standard" },
     { "id": "basic-lite", "label": "Basic Lite" },
@@ -19,5 +23,5 @@
     "domestic": { "standard": 20, "basic-lite": 15, "ultra-lite": 0 },
     "international": { "standard": 20, "basic-lite": 15, "ultra-lite": 0 }
   },
-  "note": "노트북이나 작은 핸드백은 가방과 합쳐 10 kg 이내면 추가로 들 수 있어요. 10명 이상 단체는 기준이 달라요."
+  "note": "교통약자 보조 기구는 합산에서 제외돼요. 10명 이상 단체는 위탁 기준이 달라요."
 }

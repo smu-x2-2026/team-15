@@ -5,7 +5,7 @@
   "verifiedAt": null,
   "aiCheckedAt": "2026-12-28",
   "sources": {
-    "baggage": "https://www.easyjet.com/en/help/baggage/cabin-bag-and-hold-luggage",
+    "baggage": "https://www.easyjet.com/en/help/baggage/cabin-bags",
     "fares": "https://www.easyjet.com/en/buy/flights?WT.mc_id=100400&res=GB"
   },
   "carryOn": {
@@ -34,5 +34,5 @@
       "checkedPieces": 0
     }
   ],
-  "note": "기본 운임은 좌석 아래 작은 가방 1개만 포함해요. 큰 기내 가방과 위탁은 구매 내역을 확인하세요."
+  "note": "작은 가방은 손잡이와 바퀴를 포함해 좌석 아래에 들어가야 하고, 혼자 들어 옮길 수 있어야 해요. 큰 기내 가방과 위탁은 구매 내역을 확인하세요."
 }

@@ -24,6 +24,7 @@ export type Limits = {
   count: number; kg: number; personalItem: boolean; width: number; depth: number;
   pieces: number; total: number; perBag: number; brazil?: boolean; holdSize?: number|null; eachCabin?: number; unverifiedPersonal?: boolean; provisional?:boolean; personalCm?: number[];
   height?:number; personalKg?:number; separateWeights?:boolean;
+  cabinSumCm?:number; personalSumCm?:number; personalGuidance?:string; includesPersonalWeight?:boolean;
 };
 
 export function options(f: Flight) {
@@ -76,9 +77,12 @@ export function summarize(rules: Limits[]) {
   const personalSize = common.personalItemCm.map((cm,i) => Math.min(...rules.map(r => (r.personalCm ?? common.personalItemCm)[i] ?? cm))).join(" × ") + " cm";
   const personalKg = Math.min(...rules.map(r=>r.personalKg ?? (r.separateWeights ? Infinity : r.kg)));
   const separate = rules.some(r=>r.separateWeights);
+  const single = rules.length === 1 ? rules[0] : undefined;
   const cabin = count ? `기내 가방 ${count}개 · ${separate ? "가방" : "합계"} ${kg} kg 이내` :
     "개인 소지품 1개만" + (personalKg < Infinity ? ` · ${personalKg} kg 이내` : " · 무게 확인 필요");
   const size = count ? `가방당 ${height} × ${width} × ${depth} cm 이내` : "기내 캐리어 미포함";
+  const cabinSum = single?.cabinSumCm ? ` · 세 변 합 ${single.cabinSumCm}cm 이내` : "";
+  const personalSum = single?.personalSumCm ? ` · 세 변 합 ${single.personalSumCm}cm 이내` : "";
   const personalWeight = count && separate && Number.isFinite(personalKg) ? ` · ${personalKg} kg 이내` : "";
   const personalCount = count && rules.every(r => r.separateWeights && r.personalKg == null)
     ? " 1개 추가 가능" : count ? " 1개" : "";
@@ -111,5 +115,9 @@ export function summarize(rules: Limits[]) {
   const cap = Math.min(...rules.map(r=>r.eachCabin ?? Infinity));
   const side = Math.min(...rules.map(r=>r.holdSize ?? common.checkedSumCm));
   const checkedSize = rules.some(r=>r.holdSize===null) ? "위탁 크기는 구간별 상세 규정 확인" : `가방당 세 변 합 ${side} cm 이내`;
-  return {cabin: cabin + (count>1 && isFinite(cap) ? ` · 개당 ${cap} kg` : ""),size,extra,checked,noBag,reasons,checkedSize};
+  const cabinLabel = single?.includesPersonalWeight ? `기내 가방 ${count}개 + 추가 휴대품 · 합계 ${kg}kg 이내`
+    : single?.personalGuidance ? `기내 가방 ${count}개 · ${kg}kg 이내`
+    : single?.personalSumCm ? `기내 가방 ${count}개 + 개인 휴대품 1개 · 합계 ${kg}kg 이내`
+    : cabin + (count>1 && isFinite(cap) ? ` · 개당 ${cap} kg` : "");
+  return {cabin: cabinLabel, size:size+cabinSum, extra:single?.personalGuidance ?? extra+personalSum,checked,noBag,reasons,checkedSize};
 }
