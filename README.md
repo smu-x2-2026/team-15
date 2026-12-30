@@ -118,7 +118,7 @@ npx --yes pnpm@11 install --frozen-lockfile
 npx --yes pnpm@11 dev
 ```
 
-4. 브라우저에서 http://localhost:3000 을 엽니다. 끝낼 때는 터미널에서 `Ctrl + C`를 누릅니다.
+4. 설치 없이 체험하려면 [OnePass Check 공개 사이트](https://onepass-check-baggage-demo.giftedcoyote128.chatgpt.site/)를 엽니다. 내 컴퓨터에서 실행했다면 브라우저 주소창에 `localhost:3000`을 입력하고, 종료할 때는 터미널에서 `Ctrl + C`를 누릅니다.
 
 **실시간 조회를 사용하려면** `onepass-flight/.env.example`을 같은 폴더의 `.env.local`로 복사합니다. [AeroDataBox 발급 및 설정 안내](onepass-flight/README.md#로컬-실행)에 따라 `AERODATABOX_API_KEY`에 본인의 키를 입력하고 개발 서버를 다시 시작합니다.
 
